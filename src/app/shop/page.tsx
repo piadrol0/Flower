@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ShopBrowser, ShopStill } from "@/components/shop/browser";
-import { products } from "@/data/products";
+import { Shop, ShopBrowser } from "@/components/shop/browser";
+import { NO_FILTER } from "@/lib/shop-filter";
 
 export const metadata: Metadata = {
   title: "محصولات",
   description: "دسته‌گل، گلدان و سبد گل برای تولد، سالگرد، تبریک، تشکر و همدردی. بر اساس مناسبت، رنگ و قیمت انتخاب کنید.",
 };
 
-export default function Shop() {
+export default function ShopPage() {
   return (
-    <Suspense fallback={<ShopStill products={products} />}>
+    <Suspense fallback={<Shop filter={NO_FILTER} />}>
       <ShopBrowser />
     </Suspense>
   );

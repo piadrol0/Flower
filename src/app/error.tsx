@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Quiet } from "@/components/quiet";
+import { Quiet } from "@/components/ui/quiet";
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (

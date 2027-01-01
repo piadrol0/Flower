@@ -20,42 +20,45 @@ Set `NEXT_PUBLIC_SITE_URL` to the real address before you publish, so share link
 
 | Path | What is there |
 | --- | --- |
-| `/` | Nine sections: lily hero, picks, petals up close with a short film, single stems, occasions, the workshop, gift cards, events, footer |
-| `/shop` | 24 bouquets and vases, filtered by a sentence you complete (occasion, colour, price, delivery day) |
-| `/gallery` | Photos by kind, each one leading to the bouquet, flower or service in it |
-| `/shop/[slug]` | Photos, sizes, card note, gifts, care |
-| `/builder` | A bouquet of your own from 12 flowers, with a live price |
+| `/` | Hero with five occasions, four suggestions, the bouquet builder, a short story |
+| `/shop` | 24 bouquets and vases. Filters for occasion, colour, price and kind stay beside the list, or in a sheet on a phone. The address keeps them, and `?q=` holds a search |
+| `/shop/[slug]` | Photos, size, delivery day and hour, and the buy button in one place. On a phone the buy bar stays in view |
+| `/builder` | A bouquet that grows as you add flowers, then paper, then a card. `?stem=tulip` starts with that flower |
+| `/checkout`, `/order` | One page with the total always in view, then the summary. No account is needed |
+| `/login`, `/account` | Orders, addresses, favourites and details |
 | `/events` | Event types, a cost estimate and a request summary |
-| `/care` | What to do from the first minute, and the habits of each flower |
-| `/about`, `/credits`, `/favourites`, `/checkout`, `/order` | |
+| `/gallery`, `/care`, `/about`, `/contact`, `/favourites`, `/credits` | |
+
+The account, basket and favourites live in the visitor's browser. There is no server behind them: signing in takes any
+five-digit code, sends no message, and the page says so.
 
 ## Where things are
 
-- `src/data`: products, flowers, occasions, gifts, events, care, and the link to every photo's source
-- `src/lib/site.ts`: name, menu, Instagram
-- `src/lib`: cart, favourites, search, delivery times, Persian digits and dates
-- `src/components/reactbits`: the two React Bits components in use
-- `src/app/globals.css`: colours, type scale and shared styles
+- `src/data`: products, flowers, occasions, gifts, events, care, the sample account, and the link to every photo's source
+- `src/lib/site.ts`: name, menus, Instagram
+- `src/lib`: basket, account, orders, favourites, search, filters, delivery times, Persian digits and dates
+- `src/components/ui`: icon, logo, field, sheet, fold, steps, breadcrumb and message, used by every page
+- `src/app/globals.css`: colours, type scale, spacing and shared styles
 - `public/images`: photos. `src/lib/images.json` holds the size and description of each
 
-## Design decisions
+## Design system
 
-- **Light comes first.** Warm ivory, cream, beige and dusty blush carry the pages. Burgundy is the accent, and only the workshop
-  section and the footer are dark.
-- **The flowers do the work.** Cut-out and close-up photographs sit in a few soft shapes (`components/shapes.tsx`). No flower is
-  animated and nothing moves with the scroll.
-- **Motion only answers an action.** A total rolls to its new value (Counter), the basket fades at its edge (GradualBlur), and a
-  product photo carries over from the shop to its page (the browser's own View Transitions). With reduced motion on, they stop.
-- **No animation library** is installed.
-- **Vazirmatn** is the only typeface, served from this site.
+- **Type.** Vazirmatn only, served from this site, in seven sizes: `text-hero`, `text-title`, `text-section`, `text-item`,
+  `text-body`, `text-small`, `text-mini`.
+- **Colour.** Ivory page, blush behind flowers, burgundy for headings, buttons and the footer.
+- **Shape.** Three corners (`rounded-thumb`, `rounded-photo`, `rounded-panel`), thin lines in place of boxes, and a shadow only
+  on what floats above the page.
+- **Choices.** Size, day, hour, area and paper are the same control (`.opt`), so a visitor learns it once.
+- **Photos.** Every product stands on the same warm backdrop. Flowers are never animated.
+- **Motion** only answers an action, and stops when the visitor asks for reduced motion. No animation library is installed.
 
 ## Before it goes live for Loto
 
-Replace the sample products, prices, photos and texts with Loto's own, add the address, phone and hours, and connect payment
-and orders in `src/components/checkout/checkout.tsx`.
+- Replace the sample products, prices, photos and texts with Loto's own.
+- Add the address, phone and hours to `src/app/contact/page.tsx`. It shows only Instagram until they are known.
+- Connect payment and orders in `src/components/checkout/checkout.tsx`, and a real sign-in in `src/lib/account.ts`.
 
 ## Licences
 
 - Photos: Pexels and Unsplash licences, all sources on `/credits`
 - Vazirmatn: SIL Open Font License
-- React Bits: MIT with the Commons Clause

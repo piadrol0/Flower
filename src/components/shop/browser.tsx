@@ -1,156 +1,221 @@
 "use client";
 
-import { ArrowLeft, ArrowUpDown } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { addTransitionType, startTransition, ViewTransition, type ReactNode } from "react";
-import type { Product } from "@/data/products";
+import { useState } from "react";
+import { OCCASIONS, type Occasion } from "@/data/occasions";
 import { number } from "@/lib/fa";
-import { CHOICES, filtered, NO_FILTER, readFilter, writeFilter, type Filter } from "@/lib/shop-filter";
-import { setDay, useDelivery } from "@/lib/use-delivery";
-import { Cut } from "../cut";
-import { PageHead } from "../page-head";
+import type { PictureName } from "@/lib/images";
+import { CHOICES, filtered, labelOf, NARROWS, NO_FILTER, readFilter, writeFilter, type Filter } from "@/lib/shop-filter";
+import { Photo } from "../photo";
 import { ProductCard } from "../product-card";
-import { WordSelect } from "../ui/select";
-import { SeenRow } from "./seen-row";
+import { Crumbs } from "../ui/crumbs";
+import { Icon } from "../ui/icon";
+import { Sheet } from "../ui/sheet";
 
-/** The bouquets that stay glide to their new places. */
-const set = (next: Filter) =>
-  startTransition(() => {
-    addTransitionType("filter");
-    window.history.replaceState(null, "", window.location.pathname + writeFilter(next));
-  });
+const FIRST = 12;
+const SCENES: Record<Occasion, PictureName> = {
+  love: "way/love",
+  birthday: "way/birthday",
+  thanks: "way/thanks",
+  congrats: "way/congrats",
+  family: "home/still",
+  home: "home/peonies",
+  care: "way/birthday",
+  sympathy: "way/congrats",
+};
+
+const go = (next: Filter) => window.history.replaceState(null, "", window.location.pathname + writeFilter(next));
+type Set = (change: Partial<Filter>) => void;
 
 export function ShopBrowser() {
-  const filter = readFilter(useSearchParams());
+  return <Shop filter={readFilter(useSearchParams())} />;
+}
+
+/** The address the whole list was opened for. Coming back from a product finds it open. */
+let opened: string | null = null;
+
+/** Also the page before the address is known: every product, and nothing chosen. */
+export function Shop({ filter }: { filter: Filter }) {
+  const address = writeFilter(filter);
+  const [all, setAll] = useState<string | null>(opened);
+  const [panel, setPanel] = useState<"filters" | "sort" | null>(null);
   const found = filtered(filter);
-  const clean = writeFilter({ ...filter, sort: "any" }) === "";
-  const when = useDelivery();
-
-  const blank = <K extends "for" | "color" | "price">(key: K, label: string) => <WordSelect<string> label={label} value={filter[key]} options={CHOICES[key]} onChange={(id) => set({ ...filter, [key]: id })} />;
+  const shown = all === address ? found : found.slice(0, FIRST);
+  const chosen = NARROWS.filter((k) => filter[k] !== "any");
+  const occasion = filter.for === "any" ? null : OCCASIONS[filter.for];
+  const set: Set = (change) => go({ ...filter, ...change });
+  const clear = () => go({ ...NO_FILTER, sort: filter.sort });
+  const close = () => setPanel(null);
 
   return (
-    <Frame
-      sentence={
-        <>
-          گلی می‌خواهم برای {blank("for", "مناسبت")} به {blank("color", "رنگ")} با {blank("price", "قیمت")}
-          {when && (
-            <>
-              {" "}
-              که <WordSelect<string> label="روز تحویل" value={when.day.id} options={when.days.map((d) => ({ id: d.id, label: `${d.name}، ${d.date}`, said: d.name }))} onChange={setDay} /> برسد
-            </>
-          )}
-          .
-        </>
-      }
-      bar={
-        <>
-          <fieldset className="flex gap-2.5">
-            <legend className="sr-only">نوع</legend>
-            {CHOICES.kind.map((k) => (
-              <label key={k.id} className="chip cursor-pointer">
-                <input type="radio" name="kind" className="sr-only" checked={filter.kind === k.id} onChange={() => set({ ...filter, kind: k.id })} />
-                {k.label}
-              </label>
-            ))}
-          </fieldset>
-          {!clean && (
-            <button type="button" className="link fresh px-2" onClick={() => set({ ...NO_FILTER, sort: filter.sort })}>
-              حذف فیلترها
-            </button>
-          )}
-          <p className="text-soft lg:ms-auto lg:px-2" aria-live="polite">
-            {found.length ? `${number(found.length)} مدل` : "نتیجه‌ای نیست"}
-          </p>
-          <label className="chip sort">
-            <span className="sr-only">ترتیب</span>
-            <ArrowUpDown aria-hidden />
-            <select value={filter.sort} onChange={(e) => set({ ...filter, sort: e.target.value as Filter["sort"] })}>
-              {CHOICES.sort.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
+    <div className="shell pb-(--gap)">
+      <Crumbs path={occasion || filter.q ? [{ href: "/shop", label: "محصولات" }] : undefined} here={occasion?.label ?? (filter.q ? "جست‌وجو" : "محصولات")} />
+      <div className="page-head">
+        <div>
+          <h1>{filter.q ? `نتیجه‌ی «${filter.q}»` : occasion ? `گل برای ${occasion.label}` : "محصولات"}</h1>
+          <p>{occasion ? occasion.line : filter.q ? "در نام، گل‌ها و رنگ‌ها گشتیم." : "دسته‌گل‌ها و گلدان‌های آماده‌ی لوتو؛ هر کدام در سه اندازه."}</p>
+        </div>
+        {filter.for !== "any" && <Photo name={SCENES[filter.for]} alt="" eager sizes="360px" className="shop-photo" />}
+      </div>
+
+      <div className="shop-tools">
+        <button type="button" onClick={() => setPanel("filters")}>
+          <Icon name="filter" />
+          فیلترها{chosen.length > 0 && ` (${number(chosen.length)})`}
+        </button>
+        <button type="button" onClick={() => setPanel("sort")}>
+          <Icon name="sort" />
+          {labelOf("sort", filter.sort)}
+        </button>
+      </div>
+
+      <div className="shop">
+        <form aria-label="فیلترها" className="filters" onSubmit={(e) => e.preventDefault()}>
+          <Filters filter={filter} set={set} name="side" />
+        </form>
+
+        <div>
+          <div className="shop-bar">
+            <div className="chips">
+              <p role="status" className="small me-1 text-soft">
+                {found.length ? `${number(found.length)} محصول` : "محصولی پیدا نشد"}
+              </p>
+              {filter.q && (
+                <button type="button" className="chip" onClick={() => set({ q: "" })} aria-label={`حذف جست‌وجوی ${filter.q}`}>
+                  {`«${filter.q}»`}
+                  <Icon name="close" />
+                </button>
+              )}
+              {chosen.map((k) => (
+                <button key={k} type="button" className="chip" onClick={() => set({ [k]: "any" })} aria-label={`حذف فیلتر ${labelOf(k, filter[k])}`}>
+                  {labelOf(k, filter[k])}
+                  <Icon name="close" />
+                </button>
               ))}
-            </select>
-          </label>
-        </>
-      }
-    >
-      {found.length ? <Grid products={found} own={clean && filter.sort === "any" ? 4 : found.length} /> : <Nothing onClear={() => set({ ...NO_FILTER, for: filter.for })} keeps={filter.for !== "any"} />}
-      <div className="mt-16 lg:mt-20">
-        <SeenRow />
+              {chosen.length > 1 && (
+                <button type="button" className="small underlined min-h-10 px-1" onClick={clear}>
+                  حذف همه
+                </button>
+              )}
+            </div>
+            <div role="group" aria-label="مرتب‌سازی" className="sort">
+              {CHOICES.sort.map((s) => (
+                <button key={s.id} type="button" aria-pressed={filter.sort === s.id} onClick={() => set({ sort: s.id })}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {found.length ? (
+            <ul className="shelf shelf-three">
+              {shown.map((p, i) => (
+                <li key={p.slug}>
+                  <ProductCard product={p} eager={i < 3} heading="h2" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="py-12 text-center">
+              <h2 className="text-item">{filter.q ? `چیزی برای «${filter.q}» پیدا نکردیم` : "با این فیلترها محصولی نداریم"}</h2>
+              <p className="mt-1 mb-5 text-soft">{filter.q ? "نام یک گل یا رنگ دیگر را امتحان کنید، یا همه‌ی محصولات را ببینید." : "یکی از فیلترها را بردارید یا دسته‌گل دلخواهتان را بسازید."}</p>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button type="button" className="btn" onClick={clear}>
+                  همه‌ی محصولات
+                </button>
+                <Link href="/builder" className="btn btn-line">
+                  ساخت دسته‌گل
+                </Link>
+              </div>
+            </div>
+          )}
+
+          {shown.length < found.length && (
+            <p className="mt-10 text-center">
+              <button
+                type="button"
+                className="btn btn-line"
+                onClick={() => {
+                  opened = address;
+                  setAll(address);
+                }}
+              >
+                {`نمایش ${number(found.length - shown.length)} محصول دیگر`}
+              </button>
+            </p>
+          )}
+        </div>
       </div>
-    </Frame>
+
+      <Sheet
+        open={panel === "filters"}
+        onClose={close}
+        side="bottom"
+        title="فیلترها"
+        foot={
+          <div className="flex gap-3">
+            <button type="button" className="btn grow" onClick={close}>
+              {found.length ? `دیدن ${number(found.length)} محصول` : "محصولی پیدا نشد"}
+            </button>
+            {chosen.length > 0 && (
+              <button type="button" className="btn btn-line" onClick={clear}>
+                حذف همه
+              </button>
+            )}
+          </div>
+        }
+      >
+        <form aria-label="فیلترها" className="filters py-5" onSubmit={(e) => e.preventDefault()}>
+          <Filters filter={filter} set={set} name="panel" />
+        </form>
+      </Sheet>
+
+      <Sheet open={panel === "sort"} onClose={close} side="bottom" title="مرتب‌سازی">
+        <div className="pt-2 pb-6">
+          {CHOICES.sort.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="pick min-h-12"
+              data-on={filter.sort === s.id ? "" : undefined}
+              aria-pressed={filter.sort === s.id}
+              onClick={() => {
+                set({ sort: s.id });
+                close();
+              }}
+            >
+              <span aria-hidden className="dot" />
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+    </div>
   );
 }
 
-/** The same page before the address is known: every bouquet, and the sentence with nothing filled in. */
-export function ShopStill({ products }: { products: readonly Product[] }) {
-  return (
-    <Frame sentence="گلی می‌خواهم برای هر مناسبتی به هر رنگی با هر قیمتی." bar={<p className="flex min-h-11.5 items-center text-soft">{number(products.length)} مدل</p>}>
-      <Grid products={products} own={4} />
-    </Frame>
-  );
-}
+const TITLES = { for: "مناسبت", color: "رنگ", price: "قیمت", kind: "نوع" } as const;
 
-function Frame({ sentence, bar, children }: { sentence: ReactNode; bar: ReactNode; children: ReactNode }) {
-  return (
-    <>
-      <PageHead title="محصولات">
-        <p className="mt-4 max-w-[34ch] text-[clamp(1.3rem,1.05rem+0.9vw,1.85rem)] leading-[2.15] font-light text-soft">{sentence}</p>
-      </PageHead>
-      <div className="shell pb-16 lg:pb-24">
-        <div className="toolbar">{bar}</div>
-        {children}
+/** Beside the list on a computer and in a panel on a phone, so the names differ. Each choice says how many it would leave. */
+function Filters({ filter, set, name }: { filter: Filter; set: Set; name: string }) {
+  return NARROWS.map((key) => (
+    <fieldset key={key}>
+      <legend>{TITLES[key]}</legend>
+      <div>
+        {CHOICES[key].map((c) => {
+          const on = filter[key] === c.id;
+          const left = filtered({ ...filter, [key]: c.id }).length;
+          return (
+            <label key={c.id} className="pick" data-on={on ? "" : undefined}>
+              <input type="radio" name={`${name}-${key}`} checked={on} disabled={!left && !on} onChange={() => set({ [key]: c.id })} className="sr-only" />
+              <span aria-hidden className={c.dot ? "swatch" : "dot"} style={c.dot ? { background: c.dot } : undefined} />
+              {c.label}
+              {c.id !== "any" && <small aria-label={`${number(left)} محصول`}>{number(left)}</small>}
+            </label>
+          );
+        })}
       </div>
-    </>
-  );
-}
-
-/** `own` is the place among the bouquets where the invitation to make one's own stands. */
-function Grid({ products, own }: { products: readonly Product[]; own: number }) {
-  const cards = products.map((p, i) => (
-    <ViewTransition key={p.slug} default="none" enter={{ filter: "shelf-in", default: "none" }} exit={{ filter: "shelf-out", default: "none" }} update={{ filter: "shelf-move", default: "none" }}>
-      <li>
-        <ProductCard product={p} eager={i < 3} heading="h2" />
-      </li>
-    </ViewTransition>
+    </fieldset>
   ));
-  return (
-    <ul className="shelf">
-      {cards.slice(0, own)}
-      <ViewTransition key="own" default="none" update={{ filter: "shelf-move", default: "none" }}>
-        <li>
-          <Own />
-        </li>
-      </ViewTransition>
-      {cards.slice(own)}
-    </ul>
-  );
-}
-
-function Own() {
-  return (
-    <div className="own">
-      <Cut name="cut/hero" sizes="19rem" className="own-flower" />
-      <h2 className="text-[1.9rem]">ترکیب دیگری در ذهن دارید؟</h2>
-      <p className="lede mt-1 mb-5 max-w-[26ch]">گل‌ها را خودتان انتخاب کنید. چیدن و بستنش با ما.</p>
-      <Link href="/builder" className="btn">
-        ساخت دسته‌گل
-        <ArrowLeft aria-hidden />
-      </Link>
-    </div>
-  );
-}
-
-function Nothing({ onClear, keeps }: { onClear: () => void; keeps: boolean }) {
-  return (
-    <div className="fresh room max-w-xl p-8 sm:p-12">
-      <p className="t-3">با این مشخصات دسته‌گلی پیدا نشد</p>
-      <p className="mt-2 text-soft">رنگ یا قیمت را تغییر دهید تا گزینه‌های بیشتری ببینید.</p>
-      <button type="button" onClick={onClear} className="btn mt-6">
-        {keeps ? "همه‌ی گل‌های این مناسبت" : "همه‌ی محصولات"}
-      </button>
-    </div>
-  );
 }

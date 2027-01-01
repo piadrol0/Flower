@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Quiet } from "@/components/quiet";
+import { Quiet } from "@/components/ui/quiet";
 
 export const metadata: Metadata = { title: "صفحه پیدا نشد" };
 

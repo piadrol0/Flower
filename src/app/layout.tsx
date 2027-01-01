@@ -4,7 +4,7 @@ import { CartPanel } from "@/components/cart-panel";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { QuickLook } from "@/components/quick-look";
-import { ShapeInk } from "@/components/shapes";
+import { Tabs } from "@/components/tabs";
 import { Toaster } from "@/components/ui/toaster";
 import { site } from "@/lib/site";
 import { vazir } from "./fonts";
@@ -20,13 +20,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#fcf7ef" };
+export const viewport: Viewport = { themeColor: "#fdf8f2" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" className={vazir.variable}>
-      <body className="flex min-h-dvh flex-col">
-        <ShapeInk />
+    <html lang="fa" dir="rtl" className={vazir.variable} data-scroll-behavior="smooth">
+      <body>
         <a href="#main" className="btn skip">
           رفتن به محتوای صفحه
         </a>
@@ -37,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               {children}
             </main>
             <Footer />
+            <Tabs />
             <Toaster />
           </QuickLook>
         </CartPanel>

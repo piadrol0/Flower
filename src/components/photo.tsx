@@ -1,6 +1,7 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { Bouquet as Ingredients } from "@/lib/cart";
 import { image, type PictureName } from "@/lib/images";
+import { Bouquet } from "./bouquet";
 
 type Props = {
   name: PictureName;
@@ -14,16 +15,18 @@ type Props = {
   first?: boolean;
   /** Pass an empty text when the words beside the photo already say what it shows. */
   alt?: string;
-  /** Something laid over the photo, inside the same frame. */
-  children?: ReactNode;
 };
 
-export function Photo({ name, sizes, className = "", position, eager = false, first = false, alt, children }: Props) {
+export function Photo({ name, sizes, className = "", position, eager = false, first = false, alt }: Props) {
   const pic = image(name);
   return (
     <span className={`photo ${className}`}>
       <Image src={pic.src} alt={alt ?? pic.alt} fill sizes={sizes} loading={eager || first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} style={position ? { objectPosition: position } : undefined} />
-      {children}
     </span>
   );
+}
+
+/** The small picture beside something that's been ordered. */
+export function Thumb({ of }: { of: { picture: { src: string }; bouquet?: Ingredients } }) {
+  return <span className="thumb">{of.bouquet ? <Bouquet bouquet={of.bouquet} className="absolute inset-x-[4%] top-1/2 -translate-y-1/2" /> : <Image src={of.picture.src} alt="" fill sizes="96px" />}</span>;
 }

@@ -28,6 +28,12 @@ const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-dig
 
 /** ۱۰ دی */
 export const dayAndMonth = (d: Date) => dayMonth.format(d);
+const withYear = new Intl.DateTimeFormat(persian, { day: "numeric", month: "long", year: "numeric", ...zone });
+/** ۲۴ آبان ۱۴۰۵ */
+export const fullDate = (d: Date) => {
+  const part = Object.fromEntries(withYear.formatToParts(d).map((p) => [p.type, p.value]));
+  return `${part.day} ${part.month} ${part.year}`;
+};
 /** پنجشنبه, written the way the rest of the site writes it. */
 export const weekdayName = (d: Date) => weekday.format(d).replace("پنجشنبه", "پنج‌شنبه");
 

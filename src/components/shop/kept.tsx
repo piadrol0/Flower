@@ -1,41 +1,42 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { product, products } from "@/data/products";
 import { useFavourites } from "@/lib/favourites";
-import { useNow } from "@/lib/use-now";
-import { PageHead } from "../page-head";
+import { useReady } from "@/lib/stored";
 import { ProductCard } from "../product-card";
 
-export function Kept() {
-  const slugs = useFavourites();
-  // The list is in the browser, so the first answer from the server can't know it.
-  const ready = useNow() !== null;
-  const kept = slugs.map((s) => product(s)!);
-  const shown = kept.length ? kept : products.slice(0, 4);
+/** What was kept for later, or how to keep something and a few to begin with. */
+export function Kept({ shelf = "shelf", suggestions = 4, heading }: { shelf?: string; suggestions?: number; heading?: "h2" | "h3" }) {
+  const kept = useFavourites().map((s) => product(s)!);
+  // The list is in the browser, so the built page can't know it.
+  if (!useReady()) return <div className="min-h-[60svh]" aria-busy="true" />;
+
+  const cards = (list: readonly (typeof products)[number][], h?: "h2" | "h3") => (
+    <ul className={shelf}>
+      {list.map((p) => (
+        <li key={p.slug}>
+          <ProductCard product={p} heading={h} />
+        </li>
+      ))}
+    </ul>
+  );
+  if (kept.length) return cards(kept, heading);
 
   return (
     <>
-      <PageHead title="علاقه‌مندی‌ها">
-        <p className="lede mt-3 max-w-[40ch]">{kept.length ? "دسته‌گل‌هایی که ذخیره کرده‌اید، در همین مرورگر می‌مانند." : "با زدن نشان قلب روی هر دسته‌گل، آن را اینجا ذخیره می‌کنید."}</p>
-      </PageHead>
-      <section aria-labelledby="kept" className="shell pt-8 pb-20 lg:pb-28" aria-busy={!ready}>
-        <h2 id="kept" className={kept.length ? "sr-only" : "t-2 mb-8"}>
-          {kept.length ? "دسته‌گل‌های ذخیره‌شده" : "شاید این‌ها را بپسندید"}
-        </h2>
-        <ul className="shelf">
-          {shown.map((p, i) => (
-            <li key={p.slug} className={!kept.length && i === 3 ? "lg:hidden" : undefined}>
-              <ProductCard product={p} />
-            </li>
-          ))}
-        </ul>
-        <Link href="/shop" className="btn btn-line mt-12">
-          همه‌ی محصولات
-          <ArrowLeft aria-hidden />
-        </Link>
-      </section>
+      <p className="mb-5 max-w-[72ch] text-soft">هنوز چیزی ذخیره نکرده‌اید. با زدن نشان قلب روی هر محصول، آن را اینجا نگه می‌دارید.</p>
+      <Link href="/shop" className="btn">
+        دیدن محصولات
+      </Link>
+      {suggestions > 0 && (
+        <section aria-labelledby="maybe" className="mt-(--gap)">
+          <h2 id="maybe" className="mb-6">
+            شاید این‌ها را بپسندید
+          </h2>
+          {cards(products.slice(0, suggestions))}
+        </section>
+      )}
     </>
   );
 }

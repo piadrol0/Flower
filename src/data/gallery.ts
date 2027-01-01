@@ -15,7 +15,7 @@ const detail = (name: PictureName): Shot => ({ name, kind: "detail" });
 
 /** In the order they hang on the wall, column after column. */
 export const wall: readonly Shot[] = [
-  detail("home/vase"),
+  detail("home/peonies"),
   bouquet("shahrivar"),
   event("scene/table"),
   stem("tulip", "tall/tulip"),

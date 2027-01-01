@@ -1,81 +1,78 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
-import { useState } from "react";
-import { giftIds, GIFTS, type GiftId } from "@/data/gifts";
-import type { Product, SizeId } from "@/data/products";
-import { cart, useCart } from "@/lib/cart";
-import { list, money } from "@/lib/fa";
+import { createContext, use, useState, type ReactNode } from "react";
+import { SIZES, type Product, type SizeId } from "@/data/products";
+import { cart } from "@/lib/cart";
+import { money } from "@/lib/fa";
+import { useDelivery } from "@/lib/use-delivery";
 import { useCartPanel } from "../cart-panel";
-import { CardWriter } from "../card-writer";
 import { Favourite } from "../favourite";
-import { Photo } from "../photo";
-import { Fold } from "../ui/fold";
-import { RollingPrice } from "../ui/price";
-import { DayPicker } from "./day-picker";
-import { SizePicker } from "./size-picker";
+import { SizePicker, WhenPicker } from "./pickers";
 
-export function Buy({ product }: { product: Product }) {
+type Choice = { product: Product; size: SizeId; setSize: (size: SizeId) => void };
+const Chosen = createContext<Choice | null>(null);
+const useChosen = () => use(Chosen)!;
+
+/** The form beside the photos and the bar at the foot of a phone sell the same size. */
+export function SizeChoice({ product, children }: { product: Product; children: ReactNode }) {
   const [size, setSize] = useState<SizeId>("m");
-  const [gifts, setGifts] = useState<readonly GiftId[]>([]);
+  return <Chosen value={{ product, size, setSize }}>{children}</Chosen>;
+}
+
+/** Puts it in the basket and shows the basket, where gifts and the checkout wait. */
+function useAdd() {
+  const { product, size } = useChosen();
   const { open } = useCartPanel();
-  const { note } = useCart();
-  const total = product.prices[size] + gifts.reduce((n, g) => n + GIFTS[g].price, 0);
+  return () => {
+    cart.addProduct(product.slug, size);
+    open();
+  };
+}
 
+export function Price() {
+  const { product, size } = useChosen();
   return (
-    <form
-      className="grid grid-cols-[minmax(0,1fr)] gap-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        cart.addProduct(product.slug, size);
-        gifts.forEach(cart.addGift);
-        setGifts([]);
-        open();
-      }}
-    >
+    <p className="mt-1.5 mb-2.5 text-section font-semibold text-wine" aria-live="polite">
+      {money(product.prices[size])}
+    </p>
+  );
+}
+
+export function Buy() {
+  const { product, size, setSize } = useChosen();
+  const add = useAdd();
+  return (
+    <div className="choices">
       <SizePicker product={product} size={size} onSize={setSize} />
-      <DayPicker />
-
-      <div className="folds">
-        <Fold title="متن کارت" now={note || "چند کلمه همراه گل بنویسید"}>
-          <CardWriter occasion={product.for[0]} />
-        </Fold>
-        <Fold title="همراه گل بفرستید" now={gifts.length ? list(gifts.map((g) => GIFTS[g].name)) : "شکلات، شمع یا گلدان"}>
-          <fieldset className="min-w-0">
-            <legend className="sr-only">هدیه‌ها</legend>
-            <div className="grid gap-2.5">
-              {giftIds.map((id) => {
-                const on = gifts.includes(id);
-                return (
-                  <label key={id} className="gift">
-                    <Photo name={GIFTS[id].picture} alt="" sizes="64px" />
-                    <span className="min-w-0 grow">
-                      <span className="block">{GIFTS[id].name}</span>
-                      <span className="block text-sm text-soft">{`${GIFTS[id].note}، ${money(GIFTS[id].price)}`}</span>
-                    </span>
-                    <input type="checkbox" checked={on} onChange={() => setGifts(on ? gifts.filter((g) => g !== id) : [...gifts, id])} className="tick me-2" />
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        </Fold>
-        <Fold title="ارسال" now="پیش از تحویل هماهنگ می‌کنیم">
-          <p className="max-w-[52ch] text-soft">
-            {product.kind === "hand" ? "بدون گلدان ارسال می‌شود و ته ساقه‌ها تا رسیدن به گیرنده در آب می‌ماند." : "همراه همین ظرف ارسال می‌شود و آماده‌ی گذاشتن روی میز است."} اگر شاخه‌ای در دسترس نباشد، پیش از بستن با شما هماهنگ می‌کنیم.
-          </p>
-        </Fold>
-      </div>
-
-      <div className="buy-bar lg:pt-1">
-        <RollingPrice value={total} className="text-[1.25rem] font-medium text-wine lg:me-auto lg:text-[1.6rem]" />
-        <Favourite slug={product.slug} name={product.name} className="round size-14 max-lg:hidden" />
-        <button type="submit" className="btn">
+      <WhenPicker />
+      <div className="flex gap-3">
+        <button type="button" className="btn grow max-md:hidden" onClick={add}>
           افزودن به سبد
-          <ShoppingBag aria-hidden className="max-xs:hidden" />
+        </button>
+        <Favourite slug={product.slug} name={product.name} className="size-12! border border-edge max-md:hidden" />
+      </div>
+      <p className="small text-soft max-md:-mt-5">متن کارت و نشانی گیرنده را در مرحله‌ی بعد می‌نویسید.</p>
+    </div>
+  );
+}
+
+/** On a phone the price and the button stay in view. */
+export function BuyBar() {
+  const { product, size } = useChosen();
+  const when = useDelivery();
+  const add = useAdd();
+  return (
+    <div className="buy-bar">
+      <div>
+        <p className="small text-soft">{when ? `${SIZES[size].label}، ${when.day.name}` : SIZES[size].label}</p>
+        <p className="font-semibold text-wine">{money(product.prices[size])}</p>
+      </div>
+      <div className="flex items-center gap-1">
+        <Favourite slug={product.slug} name={product.name} />
+        <button type="button" className="btn max-sm:px-5" onClick={add}>
+          افزودن به سبد
         </button>
       </div>
-      <Favourite slug={product.slug} name={product.name} text className="inline-flex min-h-11 items-center gap-2 justify-self-start text-wine lg:hidden" />
-    </form>
+    </div>
   );
 }

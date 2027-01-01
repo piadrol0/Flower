@@ -1,31 +1,24 @@
 "use client";
 
-import { Heart } from "lucide-react";
-import Link from "next/link";
-import { number } from "@/lib/fa";
 import { toggleFavourite, useFavourites } from "@/lib/favourites";
+import { toast } from "@/lib/toast";
+import { Icon } from "./ui/icon";
 
-/** Keeps a bouquet for later. */
-export function Favourite({ slug, name, className = "", text = false }: { slug: string; name: string; className?: string; text?: boolean }) {
+/** Keeps a product for later. */
+export function Favourite({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
   const on = useFavourites().includes(slug);
   return (
-    <button type="button" aria-pressed={on} aria-label={text ? undefined : `ذخیره‌ی «${name}» در علاقه‌مندی‌ها`} onClick={() => toggleFavourite(slug)} className={className}>
-      <Heart className="heart size-5" strokeWidth={1.5} aria-hidden />
-      {text && <span>{on ? "در علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}</span>}
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={`«${name}» در علاقه‌مندی‌ها`}
+      onClick={() => {
+        toggleFavourite(slug);
+        toast(on ? `«${name}» از علاقه‌مندی‌ها برداشته شد` : `«${name}» به علاقه‌مندی‌ها اضافه شد`, on ? { label: "بازگرداندن", run: () => toggleFavourite(slug) } : { label: "دیدن همه", href: "/favourites" });
+      }}
+      className={`icon-btn ${className}`}
+    >
+      <Icon name="heart" />
     </button>
-  );
-}
-
-export function FavouritesLink() {
-  const n = useFavourites().length;
-  return (
-    <Link href="/favourites" className="icon-btn relative" aria-label={n ? `علاقه‌مندی‌ها، ${number(n)} مورد` : "علاقه‌مندی‌ها"}>
-      <Heart className="size-5.5" strokeWidth={1.5} aria-hidden />
-      {n > 0 && (
-        <span key={n} aria-hidden className="count">
-          {number(n)}
-        </span>
-      )}
-    </Link>
   );
 }

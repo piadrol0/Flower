@@ -3,7 +3,8 @@ import { dayAndMonth, tehranMinutes, weekdayName } from "./fa";
 /* When a bouquet can arrive: about three hours after it's ordered, inside one of four windows. Sample rules, to be replaced with the shop's own. */
 
 const DAY = 86_400_000;
-const PREP = 180;
+/** Minutes from the order to the door. */
+export const PREP = 180;
 
 export const SLOTS = [
   { id: "10-13", label: "۱۰ تا ۱۳", from: 600, to: 780 },
@@ -18,7 +19,19 @@ const LAST_CALL = SLOTS[SLOTS.length - 1].to - PREP;
 
 export const slotOpen = (slot: (typeof SLOTS)[number], dayOffset: number, now: Date) => dayOffset > 0 || tehranMinutes(now) + PREP <= slot.to;
 
+/** The day in Tehran, as 2027-01-02. */
+export const dayId = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(d);
+
 export type DeliveryDay = { offset: number; id: string; name: string; date: string };
+
+const nameOf = (offset: number, d: Date) => (offset === 0 ? "امروز" : offset === 1 ? "فردا" : weekdayName(d));
+
+/** «فردا، ۱۳ دی، ساعت ۱۶ تا ۱۹», for an order that was placed earlier. */
+export function sayWhen(day: string, slot: string, now: Date) {
+  const d = new Date(`${day}T12:00:00Z`);
+  const offset = Math.round((d.getTime() - new Date(`${dayId(now)}T12:00:00Z`).getTime()) / DAY);
+  return `${nameOf(offset, d)}، ${dayAndMonth(d)}، ساعت ${SLOTS.find((s) => s.id === slot)?.label}`;
+}
 
 /** Today, if a slot is left, and the days after it. */
 export function deliveryDays(now: Date, count = 6): DeliveryDay[] {
@@ -28,8 +41,8 @@ export function deliveryDays(now: Date, count = 6): DeliveryDay[] {
     const d = new Date(now.getTime() + offset * DAY);
     return {
       offset,
-      id: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(d),
-      name: offset === 0 ? "امروز" : offset === 1 ? "فردا" : weekdayName(d),
+      id: dayId(d),
+      name: nameOf(offset, d),
       date: dayAndMonth(d),
     };
   });

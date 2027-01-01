@@ -46,8 +46,8 @@ export type Product = {
   cats?: true;
 };
 
-/** The photo and its two details. */
-export const photos = (slug: string) => [`shop/${slug}`, `shop/${slug}-2`, `shop/${slug}-3`] as unknown as readonly [PictureName, PictureName, PictureName];
+/** The photo and its two details, all on the same warm backdrop. */
+export const photos = (slug: string) => [`studio/${slug}`, `studio/${slug}-2`, `studio/${slug}-3`] as unknown as readonly [PictureName, PictureName, PictureName];
 
 export const products: readonly Product[] = [
   {
@@ -394,14 +394,6 @@ export const products: readonly Product[] = [
 
 const bySlug = new Map(products.map((p) => [p.slug, p]));
 export const product = (slug: string) => bySlug.get(slug);
-
-/** The bouquets that suit an occasion best, best first. */
-export const suited = (o: Occasion, count = 3) =>
-  products
-    .filter((p) => p.for.includes(o))
-    .toSorted((a, b) => a.for.indexOf(o) - b.for.indexOf(o))
-    .slice(0, count);
-
 export const related = (p: Product, count = 3) =>
   products
     .filter((o) => o !== p)

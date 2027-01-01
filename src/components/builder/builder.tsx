@@ -1,164 +1,207 @@
 "use client";
 
-import { Minus, Plus, ShoppingBag } from "lucide-react";
-import { useState } from "react";
-import { bouquetPrice, MAX_STEMS, MIN_STEMS, STEMS, stemIds, stemPhoto, WRAPS, wrapIds, type StemId, type WrapId } from "@/data/stems";
-import { cart, useCart, type Bouquet } from "@/lib/cart";
-import { list, number } from "@/lib/fa";
-import { useCartPanel } from "../cart-panel";
+import { useRef, useState } from "react";
+import { bouquetPrice, MAX_STEMS, MIN_STEMS, STARTS, startIds, stemCount, STEMS, stemIds, TYING, wrapIds, WRAPS, type StemId, type WrapId } from "@/data/stems";
+import { cart, type Bouquet as Ingredients } from "@/lib/cart";
+import { money, number } from "@/lib/fa";
+import { Bouquet, StemHead } from "../bouquet";
 import { CardWriter } from "../card-writer";
-import { Photo } from "../photo";
-import { Shapes } from "../shapes";
-import { DayPicker } from "../shop/day-picker";
-import { Fold } from "../ui/fold";
-import { RollingPrice } from "../ui/price";
-import { Board } from "./board";
+import { useCartPanel } from "../cart-panel";
+import { Crumbs } from "../ui/crumbs";
+import { Icon } from "../ui/icon";
 
-type Count = Partial<Record<StemId, number>>;
+type Count = Ingredients["stems"];
+const STEPS = [
+  { id: "stems", label: "گل‌ها" },
+  { id: "paper", label: "کاغذ" },
+  { id: "card", label: "کارت" },
+] as const;
+type Step = (typeof STEPS)[number]["id"];
 
-const STARTS: readonly { label: string; wrap: WrapId; stems: Count }[] = [
-  { label: "آرام و گلبهی", wrap: "ivory", stems: { dustyrose: 5, gardenrose: 3, ranunculus: 4, eucalyptus: 4 } },
-  { label: "قرمز کلاسیک", wrap: "wine", stems: { rose: 11, eucalyptus: 4 } },
-  { label: "سفید ساده", wrap: "kraft", stems: { whiterose: 5, calla: 3, hydrangea: 1, eucalyptus: 3 } },
-  { label: "بهاری", wrap: "rose", stems: { tulip: 7, anemone: 4, poppy: 3, peony: 2 } },
-];
+const sameStems = (a: Count, b: Count) => stemIds.every((id) => (a[id] ?? 0) === (b[id] ?? 0));
 
 export function Builder({ first }: { first?: StemId }) {
   const { open } = useCartPanel();
-  const { note } = useCart();
-  const [count, setCount] = useState<Count>(() => (first ? { [first]: 5, eucalyptus: 3 } : STARTS[0].stems));
+  const [stems, setStems] = useState<Count>(() => (first ? { [first]: 5, eucalyptus: 3 } : STARTS.soft.stems));
   const [wrap, setWrap] = useState<WrapId>("ivory");
+  const [step, setStep] = useState<Step>("stems");
+  const tabs = useRef<HTMLDivElement>(null);
 
-  const chosen = stemIds.flatMap((id) => (count[id] ? [[id, count[id]] as const] : []));
-  const size = chosen.reduce((n, [, k]) => n + k, 0);
-  const bouquet: Bouquet = { stems: count, wrap };
+  const bouquet: Ingredients = { stems, wrap };
+  const size = stemCount(bouquet);
   const short = MIN_STEMS - size;
   const full = size >= MAX_STEMS;
+  const says = short > 0 ? `${number(short)} شاخه‌ی دیگر اضافه کنید` : full ? "دسته‌گل پر شده است" : "آماده‌ی سفارش";
+  const price = money(size ? bouquetPrice(bouquet) : 0);
 
   const change = (id: StemId, by: 1 | -1) =>
-    setCount((now) => {
+    setStems((now) => {
       const n = (now[id] ?? 0) + by;
       if (n < 1) return Object.fromEntries(Object.entries(now).filter(([k]) => k !== id));
       return { ...now, [id]: n };
     });
 
-  return (
-    <div className="product overflow-visible!">
-      <Shapes box="0 0 1440 1000" paths={["M-40 120C160 40 420 60 640 170C820 262 800 560 690 700C560 860 220 900 -40 800Z"]} hold="xMinYMin" />
-      <div className="shell grid grid-cols-[minmax(0,1fr)] gap-x-18 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
-        <div className="lg:order-2 lg:pt-3">
-          <h1 className="t-1">ساخت دسته‌گل</h1>
-          <p className="lede mt-3 max-w-[46ch]">شاخه‌ها را انتخاب کنید و رنگ کاغذ را کنارشان ببینید. همین ترکیب را برایتان می‌بندیم.</p>
-        </div>
+  const go = (to: number, focus = true) => {
+    const next = STEPS[(to + STEPS.length) % STEPS.length];
+    setStep(next.id);
+    const tab = tabs.current?.children[STEPS.indexOf(next)] as HTMLElement | undefined;
+    if (focus) tab?.focus();
+  };
+  const at = STEPS.findIndex((s) => s.id === step);
 
-        <div className="board-column">
-          <div className="board" style={{ backgroundColor: WRAPS[wrap].swatch }}>
-            <Board stems={chosen} label={chosen.length ? `${list(chosen.map(([id, n]) => `${number(n)} شاخه ${STEMS[id].name}`))}، با کاغذ ${WRAPS[wrap].label}` : "هنوز شاخه‌ای انتخاب نکرده‌اید."} />
+  const add = (
+    <button
+      type="button"
+      disabled={short > 0}
+      className="btn"
+      onClick={() => {
+        cart.addOwn(bouquet);
+        open();
+      }}
+    >
+      افزودن به سبد
+    </button>
+  );
+
+  return (
+    <>
+      <div className="shell pb-(--gap)">
+        <Crumbs here="ساخت دسته‌گل" />
+        <div className="page-head items-center!">
+          <h1>دسته‌گل خودتان را بسازید</h1>
+          <div className="chips" role="group" aria-label="شروع با ترکیب آماده">
+            <span aria-hidden className="small me-1 text-soft max-md:hidden">
+              شروع با ترکیب آماده:
+            </span>
+            {startIds.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className="chip"
+                aria-pressed={sameStems(stems, STARTS[id].stems)}
+                onClick={() => {
+                  setStems(STARTS[id].stems);
+                  setWrap(STARTS[id].wrap);
+                }}
+              >
+                {STARTS[id].label}
+              </button>
+            ))}
+            <button type="button" className="chip" aria-pressed={size === 0} onClick={() => setStems({})}>
+              خالی
+            </button>
           </div>
         </div>
 
-        <div className="mt-8 lg:order-3 lg:col-start-2">
-          <section aria-labelledby="starts">
-            <h2 id="starts" className="font-medium text-wine">
-              برای شروع
-            </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {STARTS.map((s) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  className="chip"
-                  onClick={() => {
-                    setCount(s.stems);
-                    setWrap(s.wrap);
-                  }}
-                >
+        <div className="builder">
+          <div className="stage">
+            <div className="stage-head">
+              <span>{`${number(size)} شاخه`}</span>
+              <span role="status">{says}</span>
+            </div>
+            <Bouquet bouquet={bouquet} label eager />
+            <div className="stage-foot">
+              <div>
+                <p className="text-item font-semibold text-wine">{price}</p>
+                <p className="small text-soft">با کاغذ، روبان و بستن دسته‌گل</p>
+              </div>
+              {add}
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <div
+              ref={tabs}
+              role="tablist"
+              aria-label="مراحل ساخت"
+              className="steps-tabs"
+              onKeyDown={(e) => {
+                // The row runs from right to left.
+                const by = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+                if (!by) return;
+                e.preventDefault();
+                go(at + by);
+              }}
+            >
+              {STEPS.map((s, i) => (
+                <button key={s.id} type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={s.id === step} tabIndex={s.id === step ? 0 : -1} onClick={() => setStep(s.id)}>
+                  <span aria-hidden>{number(i + 1)}</span>
                   {s.label}
                 </button>
               ))}
-              {size > 0 && (
-                <button type="button" className="link px-2" onClick={() => setCount({})}>
-                  پاک کردن همه
+            </div>
+
+            <div role="tabpanel" id={`panel-${step}`} aria-labelledby={`tab-${step}`}>
+              {step === "stems" && (
+                <ul className="stems">
+                  {stemIds.map((id) => {
+                    const n = stems[id] ?? 0;
+                    const { name, price: each } = STEMS[id];
+                    return (
+                      <li key={id} className="stem" data-on={n ? "" : undefined}>
+                        <StemHead id={id} />
+                        <div className="min-w-0">
+                          <h2>{name}</h2>
+                          <p>{money(each)}</p>
+                        </div>
+                        <div role="group" aria-label={`تعداد ${name}`} className="stepper">
+                          <button type="button" onClick={() => change(id, -1)} disabled={!n} aria-label={`یک شاخه ${name} کمتر`}>
+                            <Icon name="minus" />
+                          </button>
+                          <output className={n ? undefined : "text-soft"}>{number(n)}</output>
+                          <button type="button" onClick={() => change(id, 1)} disabled={full} aria-label={`یک شاخه ${name} بیشتر`}>
+                            <Icon name="plus" />
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {step === "paper" && (
+                <fieldset className="pt-4">
+                  <legend className="sr-only">رنگ کاغذ</legend>
+                  <div className="papers">
+                    {wrapIds.map((id) => (
+                      <label key={id} className="opt">
+                        <input type="radio" name="wrap" checked={wrap === id} onChange={() => setWrap(id)} className="sr-only" />
+                        <span aria-hidden className="swatch" style={{ background: WRAPS[id].swatch }} />
+                        <span>
+                          {WRAPS[id].label}
+                          <small>{money(WRAPS[id].price)}</small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="small mt-4 text-soft">{`روبان هم‌رنگ کاغذ است. بستن دسته‌گل ${money(TYING)} هزینه دارد.`}</p>
+                </fieldset>
+              )}
+
+              {step === "card" && (
+                <div className="pt-4">
+                  <CardWriter occasion="love" />
+                </div>
+              )}
+
+              {at < STEPS.length - 1 && (
+                <button type="button" className="more mt-5 min-h-11" onClick={() => go(at + 1)}>
+                  {`مرحله‌ی بعد: ${STEPS[at + 1].label}`}
+                  <Icon name="forward" />
                 </button>
               )}
             </div>
-          </section>
-
-          <section aria-labelledby="stems" className="mt-9">
-            <h2 id="stems" className="flex items-baseline justify-between gap-4 font-medium text-wine">
-              شاخه‌ها
-              <span className="font-normal text-soft" aria-live="polite">
-                {full ? `${number(size)} شاخه، ظرفیت کامل شد` : `${number(size)} شاخه`}
-              </span>
-            </h2>
-            <ul className="mt-3 grid gap-2.5 sm:max-lg:grid-cols-2">
-              {stemIds.map((id) => {
-                const n = count[id] ?? 0;
-                const s = STEMS[id];
-                return (
-                  <li key={id} className="stem-row" data-on={n ? "" : undefined}>
-                    <Photo name={stemPhoto(id)} alt="" sizes="64px" className="size-17 shrink-0 rounded-thumb" />
-                    <div className="min-w-0 grow">
-                      <p className="leading-relaxed font-medium text-wine">{s.name}</p>
-                      <p className="text-[0.95rem] text-soft">{number(s.price)} تومان</p>
-                    </div>
-                    <div role="group" aria-label={`تعداد ${s.name}`} className="stepper">
-                      <button type="button" onClick={() => change(id, -1)} disabled={n === 0} className="icon-btn disabled:opacity-25" aria-label={`یک شاخه ${s.name} کمتر`}>
-                        <Minus className="size-4" aria-hidden />
-                      </button>
-                      <span className={`min-w-6 text-center ${n ? "font-medium text-wine" : "text-soft"}`}>{number(n)}</span>
-                      <button type="button" onClick={() => change(id, 1)} disabled={full} className="icon-btn disabled:opacity-25" aria-label={`یک شاخه ${s.name} بیشتر`}>
-                        <Plus className="size-4" aria-hidden />
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <fieldset className="mt-9">
-            <legend className="font-medium text-wine">رنگ کاغذ</legend>
-            <div className="options mt-3">
-              {wrapIds.map((id) => (
-                <label key={id} className="option gap-1.5">
-                  <input type="radio" name="wrap" checked={wrap === id} onChange={() => setWrap(id)} className="sr-only" />
-                  <span aria-hidden className="size-6 rounded-full ring-1 ring-ink/20 ring-inset" style={{ background: WRAPS[id].swatch }} />
-                  {WRAPS[id].label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-9">
-            <DayPicker />
           </div>
-          <div className="folds mt-7">
-            <Fold title="متن کارت" now={note || "چند کلمه همراه گل بنویسید"}>
-              <CardWriter occasion="love" />
-            </Fold>
-          </div>
-        </div>
-
-        <div className="buy-bar builder-bar lg:order-4 lg:col-start-2">
-          <div>
-            <RollingPrice value={size ? bouquetPrice(bouquet) : 0} className="text-[1.25rem] font-medium text-wine lg:text-[1.6rem]" />
-            <p className="text-sm leading-relaxed text-soft max-xs:text-xs">{short > 0 ? `حداقل ${number(MIN_STEMS)} شاخه انتخاب کنید` : "با کاغذ و هزینه‌ی بستن"}</p>
-          </div>
-          <button
-            type="button"
-            disabled={short > 0}
-            className="btn whitespace-nowrap"
-            onClick={() => {
-              cart.addOwn(bouquet);
-              open();
-            }}
-          >
-            افزودن به سبد
-            <ShoppingBag aria-hidden className="max-sm:hidden" />
-          </button>
         </div>
       </div>
-    </div>
+
+      <div className="buy-bar">
+        <div>
+          <p className="small text-soft">{`${number(size)} شاخه، ${says}`}</p>
+          <p className="font-semibold text-wine">{price}</p>
+        </div>
+        {add}
+      </div>
+    </>
   );
 }

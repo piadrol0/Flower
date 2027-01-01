@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import { isCard, type CardId } from "@/data/cards";
 import { GIFTS, type GiftId } from "@/data/gifts";
 import type { Occasion } from "@/data/occasions";
 import { photos, product, SIZES, type SizeId } from "@/data/products";
-import { bouquetPrice, isStem, MAX_STEMS, MIN_STEMS, stemPhoto, STEMS, WRAPS, type StemId, type WrapId } from "@/data/stems";
-import { list, number } from "./fa";
+import { bouquetPrice, isStem, MAX_STEMS, MIN_STEMS, stemCount, stemPhoto, WRAPS, type StemId, type WrapId } from "@/data/stems";
+import { number } from "./fa";
 import { image, type Picture } from "./images";
+import { stored } from "./stored";
 
 /* The cart lives in this browser. There's no account and nothing is sent anywhere. */
 
@@ -16,72 +17,56 @@ export type Line = { id: string; qty: number; kind: "product"; slug: string; siz
 /** One order has one card and arrives once, so the message and the time belong to the whole cart. */
 type State = { lines: Line[]; card: CardId; note: string; day: string; slot: string };
 
-const KEY = "loto-cart";
 const EMPTY: State = { lines: [], card: "botanic", note: "", day: "", slot: "" };
 export const MAX_QTY = 10;
 export const NOTE_MAX = 160;
 
-let state: State | null = null;
-const listeners = new Set<() => void>();
-
-/** Whatever is stored is checked line by line, so an old or edited cart can't break a page. */
-function read(): State {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<State> | null;
-    if (!raw || !Array.isArray(raw.lines)) return EMPTY;
-    const lines = raw.lines.filter((l): l is Line => {
-      if (!l || typeof l.id !== "string" || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > MAX_QTY) return false;
-      if (l.kind === "product") return Boolean(product(l.slug)) && Object.hasOwn(SIZES, l.size);
-      if (l.kind === "gift") return Object.hasOwn(GIFTS, l.gift);
-      if (l.kind !== "own" || !l.bouquet || !Object.hasOwn(WRAPS, l.bouquet.wrap)) return false;
-      const stems = Object.entries(l.bouquet.stems ?? {});
-      const count = stems.reduce((n, [, k]) => n + Number(k), 0);
-      return stems.every(([id, n]) => isStem(id) && Number.isInteger(n) && Number(n) > 0) && count >= MIN_STEMS && count <= MAX_STEMS;
-    });
-    const text = (v: unknown) => (typeof v === "string" ? v : "");
-    return { lines, card: isCard(raw.card) ? raw.card : EMPTY.card, note: text(raw.note).slice(0, NOTE_MAX), day: text(raw.day), slot: text(raw.slot) };
-  } catch {
-    return EMPTY;
-  }
+/** Whatever is stored is checked line by line, so an old or edited basket can't break a page. */
+export function isLine(l: Line | null | undefined): l is Line {
+  if (!l || typeof l.id !== "string" || !Number.isInteger(l.qty) || l.qty < 1 || l.qty > MAX_QTY) return false;
+  if (l.kind === "product") return Boolean(product(l.slug)) && Object.hasOwn(SIZES, l.size);
+  if (l.kind === "gift") return Object.hasOwn(GIFTS, l.gift);
+  if (l.kind !== "own" || !l.bouquet || !Object.hasOwn(WRAPS, l.bouquet.wrap)) return false;
+  const stems = Object.entries(l.bouquet.stems ?? {});
+  return stems.every(([id, n]) => isStem(id) && Number.isInteger(n) && Number(n) > 0) && stemCount(l.bouquet) >= MIN_STEMS && stemCount(l.bouquet) <= MAX_STEMS;
 }
 
-const snapshot = () => (state ??= read());
+const text = (v: unknown) => (typeof v === "string" ? v : "");
+const basket = stored<State>(
+  "loto-cart",
+  (raw) => {
+    const was = raw as Partial<State> | null;
+    if (!was || !Array.isArray(was.lines)) return EMPTY;
+    return { lines: was.lines.filter(isLine), card: isCard(was.card) ? was.card : EMPTY.card, note: text(was.note).slice(0, NOTE_MAX), day: text(was.day), slot: text(was.slot) };
+  },
+  EMPTY,
+);
+const { get: snapshot, set } = basket;
 
-function set(next: State) {
-  state = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // A full or blocked store: the cart still works until the tab is closed.
-  }
-  listeners.forEach((l) => l());
-}
+export type CartLine = {
+  id: string;
+  qty: number;
+  name: string;
+  detail: string;
+  price: number;
+  picture: Picture;
+  href: string;
+  occasion: Occasion;
+  gift?: GiftId;
+  /** Put together in the builder, so it's drawn instead of photographed. */
+  bouquet?: Bouquet;
+  /** Arrives without a vase. */
+  bare?: boolean;
+};
 
-function subscribe(fn: () => void) {
-  // Another tab changed the cart.
-  const other = (e: StorageEvent) => {
-    if (e.key !== KEY && e.key !== null) return;
-    state = null;
-    fn();
-  };
-  listeners.add(fn);
-  window.addEventListener("storage", other);
-  return () => {
-    listeners.delete(fn);
-    window.removeEventListener("storage", other);
-  };
-}
-
-export type CartLine = { id: string; qty: number; name: string; detail: string; price: number; picture: Picture; href: string; occasion: Occasion; gift?: GiftId; /** Arrives without a vase. */ bare?: boolean };
-
-function describe(line: Line): CartLine {
+export function describe(line: Line): CartLine {
   if (line.kind === "product") {
     const p = product(line.slug)!;
     return {
       id: line.id,
       qty: line.qty,
       name: p.name,
-      detail: SIZES[line.size].label,
+      detail: `اندازه‌ی ${SIZES[line.size].label}`,
       price: p.prices[line.size],
       picture: image(photos(p.slug)[0]),
       href: `/shop/${p.slug}`,
@@ -93,17 +78,16 @@ function describe(line: Line): CartLine {
     const g = GIFTS[line.gift];
     return { id: line.id, qty: line.qty, name: g.name, detail: g.note, price: g.price, picture: image(g.picture), href: "/shop", occasion: "home", gift: line.gift };
   }
-  const stems = Object.entries(line.bouquet.stems) as [StemId, number][];
-  const most = stems.toSorted((a, b) => b[1] - a[1])[0];
   return {
     id: line.id,
     qty: line.qty,
-    name: "دسته‌گل دلخواه",
-    detail: list(stems.map(([id, n]) => `${number(n)} ${STEMS[id].name}`)),
+    name: "دسته‌گل شما",
+    detail: `${number(stemCount(line.bouquet))} شاخه، کاغذ ${WRAPS[line.bouquet.wrap].label}`,
     price: bouquetPrice(line.bouquet),
-    picture: image(stemPhoto(most[0])),
+    picture: image(stemPhoto((Object.keys(line.bouquet.stems) as StemId[])[0])),
     href: "/builder",
-    occasion: "home",
+    occasion: "love",
+    bouquet: line.bouquet,
     bare: true,
   };
 }
@@ -125,6 +109,8 @@ export const cart = {
       .join("-");
     add({ id: `own:${key}:${bouquet.wrap}`, kind: "own", bouquet, qty: 1 });
   },
+  /** An earlier order, once more. */
+  addAgain: (lines: readonly Line[]) => lines.forEach(add),
   setQty: (id: string, qty: number) => {
     const now = snapshot();
     const lines = qty < 1 ? now.lines.filter((l) => l.id !== id) : now.lines.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX_QTY, qty) } : l));
@@ -149,11 +135,13 @@ export const cart = {
 };
 
 export function useCart() {
-  const current = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const current = basket.use();
   return useMemo(() => {
     const lines = current.lines.map(describe);
     return {
       lines,
+      /** The same lines as they're stored, for an order to keep. */
+      items: current.lines,
       card: current.card,
       note: current.note,
       day: current.day,

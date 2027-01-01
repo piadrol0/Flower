@@ -1,19 +1,20 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { PictureName } from "./images";
 
 /* One short message at a time, at the foot of the page. */
 
-export type Toast = { id: number; text: string; picture?: PictureName; cart?: true };
+/** What the button beside the words does. «cart» opens the basket. */
+export type ToastAction = "cart" | { label: string; href: string } | { label: string; run: () => void };
+export type Toast = { id: number; text: string; action?: ToastAction };
 
 let now: Toast | null = null;
 let id = 0;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((l) => l());
 
-export function toast(message: Omit<Toast, "id">) {
-  now = { ...message, id: ++id };
+export function toast(text: string, action?: ToastAction) {
+  now = { text, action, id: ++id };
   tell();
 }
 export function dismissToast() {

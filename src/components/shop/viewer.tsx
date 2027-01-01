@@ -1,11 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { number } from "@/lib/fa";
 import { image, type PictureName } from "@/lib/images";
-import { Sheet } from "../ui/sheet";
+import { Icon } from "../ui/icon";
+import { CloseButton, Sheet } from "../ui/sheet";
 
 export type Shown = { name: PictureName; /** Where the flowers in the photo can be found. */ href?: string; label?: string };
 
@@ -16,24 +17,24 @@ export const nearest = (row: HTMLElement) => Math.round(Math.abs(row.scrollLeft)
 export function Viewer({ title, photos, start, onClose }: { title: string; photos: readonly Shown[]; start: number | null; onClose: () => void }) {
   return (
     <Sheet open={start !== null} onClose={onClose} side="full" title={title} bare>
-      {start !== null && <Row photos={photos} start={start} />}
+      {start !== null && <Row photos={photos} start={start} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function Row({ photos, start }: { photos: readonly Shown[]; start: number }) {
+function Row({ photos, start, onClose }: { photos: readonly Shown[]; start: number; onClose: () => void }) {
   const row = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(start);
   const now = photos[at];
 
-  const go = (i: number, behavior: ScrollBehavior = "smooth") => row.current?.children[i]?.scrollIntoView({ behavior, inline: "center", block: "nearest" });
+  const go = (i: number) => row.current?.children[i]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", inline: "center", block: "nearest" });
   useEffect(() => {
     row.current?.children[start]?.scrollIntoView({ behavior: "instant", inline: "center", block: "nearest" });
   }, [start]);
 
   return (
     <div
-      className="relative h-full"
+      className="flex h-full flex-col"
       onKeyDown={(e) => {
         const next = { ArrowLeft: at + 1, ArrowRight: at - 1 }[e.key];
         if (next === undefined) return;
@@ -41,49 +42,34 @@ function Row({ photos, start }: { photos: readonly Shown[]; start: number }) {
         go(Math.max(0, Math.min(photos.length - 1, next)));
       }}
     >
-      <div ref={row} tabIndex={0} role="group" aria-label="عکس‌ها" onScroll={(e) => setAt(nearest(e.currentTarget))} className="flex h-full snap-x snap-mandatory overflow-x-auto outline-none [scrollbar-width:none]">
+      <div className="flex min-h-16 items-center justify-between gap-4 ps-6 pe-3">
+        <p className="small text-soft">{`${number(at + 1)} از ${number(photos.length)}`}</p>
+        <CloseButton onClick={onClose} />
+      </div>
+      <div ref={row} tabIndex={0} role="group" aria-label="عکس‌ها" onScroll={(e) => setAt(nearest(e.currentTarget))} className="flex min-h-0 grow snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] -outline-offset-4">
         {photos.map((p, i) => {
           const pic = image(p.name);
           return (
-            <div key={p.name} className="flex h-full w-full shrink-0 snap-center items-center justify-center px-3 pt-20 pb-24 sm:pt-6">
-              {/* Only the photo you're at and its neighbours are fetched. The frame has the photo's shape before it arrives. */}
-              {Math.abs(i - at) < 2 && (
-                <div className="viewer-box">
-                  <Image
-                    src={pic.src}
-                    alt={pic.alt}
-                    width={pic.width}
-                    height={pic.height}
-                    sizes={`min(96vw, ${Math.round((pic.width / pic.height) * 90)}vh)`}
-                    loading="eager"
-                    className="viewer-photo"
-                    style={{ "--shape": pic.width / pic.height } as CSSProperties}
-                  />
-                </div>
-              )}
+            <div key={p.name} className="relative h-full w-full shrink-0 snap-center">
+              {/* Only the photo you're at and its neighbours are fetched. */}
+              {Math.abs(i - at) < 2 && <Image src={pic.src} alt={pic.alt} fill sizes={`min(100vw, ${Math.round((pic.width / pic.height) * 84)}vh)`} loading="eager" className="object-contain px-4" />}
             </div>
           );
         })}
       </div>
-      <div className="frost absolute inset-x-0 bottom-5 mx-auto flex w-fit items-center gap-3 rounded-full! p-1.5 text-wine">
-        <button type="button" className="icon-btn disabled:opacity-35" disabled={at === 0} onClick={() => go(at - 1)} aria-label="عکس قبلی">
-          <ChevronRight className="size-5" aria-hidden />
+      <div className="flex min-h-20 items-center justify-center gap-4 px-4">
+        <button type="button" className="icon-btn disabled:opacity-30" disabled={at === 0} onClick={() => go(at - 1)} aria-label="عکس قبلی">
+          <Icon name="previous" />
         </button>
         {now.href ? (
-          <Link href={now.href} className="link">
+          <Link href={now.href} className="underlined max-w-[60vw] truncate">
             {now.label}
           </Link>
-        ) : photos.length < 6 ? (
-          <span aria-hidden className="dots">
-            {photos.map((p, i) => (
-              <span key={p.name} data-on={i === at ? "" : undefined} />
-            ))}
-          </span>
         ) : (
-          <span className="max-w-[52vw] truncate">{now.label ?? image(now.name).alt}</span>
+          <span className="small max-w-[60vw] truncate text-soft">{image(now.name).alt}</span>
         )}
-        <button type="button" className="icon-btn disabled:opacity-35" disabled={at === photos.length - 1} onClick={() => go(at + 1)} aria-label="عکس بعدی">
-          <ChevronLeft className="size-5" aria-hidden />
+        <button type="button" className="icon-btn disabled:opacity-30" disabled={at === photos.length - 1} onClick={() => go(at + 1)} aria-label="عکس بعدی">
+          <Icon name="next" />
         </button>
       </div>
     </div>

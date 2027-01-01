@@ -130,5 +130,18 @@ export const TYING = 180_000;
 export const MIN_STEMS = 5;
 export const MAX_STEMS = 31;
 
+/** What's in it, in the order of the list above. */
+export const stemsIn = (b: Bouquet) => stemIds.flatMap((id) => (b.stems[id] ? [[id, b.stems[id]] as const] : []));
+export const stemCount = (b: Bouquet) => stemsIn(b).reduce((sum, [, n]) => sum + n, 0);
 /** Stems, paper, and the work of tying it. */
-export const bouquetPrice = (b: Bouquet) => (Object.entries(b.stems) as [StemId, number][]).reduce((sum, [id, n]) => sum + STEMS[id].price * n, 0) + WRAPS[b.wrap].price + TYING;
+export const bouquetPrice = (b: Bouquet) => stemsIn(b).reduce((sum, [id, n]) => sum + STEMS[id].price * n, 0) + WRAPS[b.wrap].price + TYING;
+
+/** Somewhere to begin. */
+export const STARTS = {
+  soft: { label: "ملایم", stems: { dustyrose: 4, whiterose: 3, peony: 2, ranunculus: 3, eucalyptus: 5 }, wrap: "ivory" },
+  red: { label: "قرمز", stems: { rose: 9, eucalyptus: 5 }, wrap: "wine" },
+  white: { label: "سفید", stems: { whiterose: 6, gardenrose: 3, eucalyptus: 6 }, wrap: "kraft" },
+  spring: { label: "بهاری", stems: { tulip: 6, poppy: 4, ranunculus: 4, eucalyptus: 3 }, wrap: "rose" },
+} as const satisfies Record<string, Bouquet & { label: string }>;
+export type StartId = keyof typeof STARTS;
+export const startIds = Object.keys(STARTS) as StartId[];

@@ -1,3 +1,5 @@
+/* Names, pages and the ways to reach the shop. */
+
 export const site = {
   name: "لوتو فلاور",
   latin: "Loto Flower",
@@ -9,19 +11,18 @@ export const site = {
 /** The shop's own page, and the only way to reach it that we know of. Add a phone number or an address here once the shop gives them. */
 export const instagram = { handle: "loto_flowerrr", href: "https://www.instagram.com/loto_flowerrr" } as const;
 
-export const nav = [
-  { href: "/", label: "خانه" },
-  { href: "/gallery", label: "گالری" },
+/** The pages of the site, as the footer and the menu on a phone list them. */
+export const shopPages = [
   { href: "/shop", label: "محصولات" },
-  { href: "/about", label: "درباره‌ی ما" },
-  { href: "/about#contact", label: "تماس با ما" },
-] as const;
-
-/** Pages that are reached from the home page, the shop's menu and the footer. */
-export const more = [
   { href: "/builder", label: "ساخت دسته‌گل" },
   { href: "/events", label: "گل‌آرایی مراسم" },
+  { href: "/favourites", label: "علاقه‌مندی‌ها" },
+] as const;
+export const guidePages = [
+  { href: "/about", label: "درباره‌ی ما" },
+  { href: "/contact", label: "تماس با ما" },
   { href: "/care", label: "نگهداری از گل" },
+  { href: "/gallery", label: "گالری" },
 ] as const;
 
 export const maker = { name: "Ravand", href: "https://ravand.dev" } as const;

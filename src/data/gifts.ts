@@ -9,4 +9,3 @@ export const GIFTS = {
 } as const satisfies Record<string, { name: string; note: string; price: number; picture: PictureName }>;
 
 export type GiftId = keyof typeof GIFTS;
-export const giftIds = Object.keys(GIFTS) as GiftId[];
