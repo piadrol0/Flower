@@ -30,12 +30,12 @@ export function AccountFrame({ children }: { children: ReactNode }) {
   if (!account) return <div className="min-h-[70svh]" aria-busy="true" />;
 
   return (
-    <div className="shell pb-(--gap)">
+    <div className="shell">
       <Crumbs here="حساب من" />
       <div className="page-head">
         <div>
           <h1>{account.name ? `سلام ${account.name}` : "حساب من"}</h1>
-          <p className="small">
+          <p className="note">
             <span dir="ltr" className="inline-block">
               {digits(account.phone)}
             </span>

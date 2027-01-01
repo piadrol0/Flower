@@ -10,6 +10,7 @@ const ICONS = {
     </>
   ),
   box: <path d="M4.5 8 12 4l7.5 4v8L12 20l-7.5-4V8Zm0 0L12 12l7.5-4M12 12v8" />,
+  calendar: <path d="M5 7h14v12H5zM5 11h14M9 4.5V8m6-3.5V8" />,
   card: (
     <>
       <path d="M4 6.5h16v11H4z" />

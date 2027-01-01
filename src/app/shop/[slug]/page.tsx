@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Photo } from "@/components/photo";
 import { ProductCard } from "@/components/product-card";
 import { Buy, BuyBar, Price, SizeChoice } from "@/components/shop/buy";
 import { Gallery } from "@/components/shop/gallery";
 import { Seen } from "@/components/shop/seen";
 import { Crumbs } from "@/components/ui/crumbs";
 import { Fold } from "@/components/ui/fold";
-import { KINDS, photos, product, products, related, sizeIds } from "@/data/products";
+import { everyProduct, inShop, KINDS, photos, product, related, SIZES, sizeIds, type Product } from "@/data/products";
 import { list } from "@/lib/fa";
 import { image } from "@/lib/images";
 import { site } from "@/lib/site";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => products.map(({ slug }) => ({ slug }));
+/* A product that is out of the list for now still opens from an old link or an earlier order. */
+export const generateStaticParams = () => everyProduct.map(({ slug }) => ({ slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = product((await params).slug);
   if (!p) return {};
   const pic = image(photos(p.slug)[0]);
-  return { title: `${p.name}، ${p.kindOf}`, description: p.story, openGraph: { images: [{ url: pic.src, width: pic.width, height: pic.height, alt: pic.alt }] } };
+  return { title: `${p.name}، ${p.kindOf}`, description: p.story, robots: inShop(p.slug) ? undefined : { index: false }, openGraph: { images: [{ url: pic.src, width: pic.width, height: pic.height, alt: pic.alt }] } };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -64,33 +66,57 @@ export default async function ProductPage({ params }: Props) {
             <p className="text-soft">{p.kindOf}</p>
             <Price />
             <p>{p.story}</p>
-            {p.cats && <p className="small mt-3 rounded-thumb bg-blush px-4 py-2.5">لیلیوم برای گربه سمی است. اگر گیرنده در خانه گربه دارد، گل دیگری انتخاب کنید.</p>}
+            {p.cats && <p className="warn mt-4">لیلیوم برای گربه سمی است. اگر گیرنده در خانه گربه دارد، گل دیگری انتخاب کنید.</p>}
             <Buy />
-            <Fold title={p.kind === "hand" ? "در این دسته" : "در این گلدان"} open>
-              <p>{`${list(p.contents)}.`}</p>
-              <p>{`فصل: ${p.season}.`}</p>
-            </Fold>
-            <Fold title="نگهداری و ماندگاری">
-              <p>{`${p.care} با آب تازه و دور از آفتاب مستقیم، ${p.lasts} تازه می‌ماند.`}</p>
-              <Link href="/care" className="underlined mt-2 inline-block py-1">
-                راهنمای نگهداری از گل
-              </Link>
-            </Fold>
-            <Fold title="ارسال و جایگزینی">
-              <p>{`${p.kind === "hand" ? "بدون گلدان ارسال می‌شود و ته ساقه‌ها تا رسیدن به گیرنده در آب می‌ماند." : "همراه همین ظرف ارسال می‌شود و آماده‌ی گذاشتن روی میز است."} اگر گلی پیدا نشود، پیش از هر کاری با شما هماهنگ می‌کنیم و گلی نزدیک به همان رنگ و شکل پیشنهاد می‌دهیم.`}</p>
-            </Fold>
+            <div className="folds mt-8">
+              <Fold title={p.kind === "hand" ? "در این دسته" : "در این گلدان"} open>
+                {p.parts ? (
+                  <ul className="parts">
+                    {p.contents.map((c, i) => (
+                      <li key={c}>
+                        <Photo name={p.parts![i]} alt="" sizes="56px" />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>{list(p.contents)}</p>
+                )}
+              </Fold>
+              <Fold title="اندازه و مشخصات" open>
+                <dl className="facts">
+                  <dt>ارتفاع و پهنا</dt>
+                  <dd>{bySize(p.measures)}</dd>
+                  <dt>تعداد شاخه</dt>
+                  <dd>{bySize(p.stemCounts)}</dd>
+                  <dt>فصل</dt>
+                  <dd>{p.season}</dd>
+                  <dt>ماندگاری</dt>
+                  <dd>{p.lasts}</dd>
+                </dl>
+              </Fold>
+              <Fold title="نگهداری">
+                <p>{p.care}</p>
+                <Link href="/care" className="underlined mt-1 inline-block py-2 text-label">
+                  راهنمای نگهداری از گل
+                </Link>
+              </Fold>
+              <Fold title="ارسال و جایگزینی">
+                <p>{`${p.kind === "hand" ? "بدون گلدان ارسال می‌شود و ته ساقه‌ها تا رسیدن به گیرنده در آب می‌ماند." : "همراه همین ظرف ارسال می‌شود و آماده‌ی گذاشتن روی میز است."} اگر گلی پیدا نشود، پیش از هر کاری با شما هماهنگ می‌کنیم و گلی نزدیک به همان رنگ و شکل پیشنهاد می‌دهیم.`}</p>
+              </Fold>
+            </div>
           </div>
         </div>
       </div>
 
       <section aria-labelledby="related" className="section shell">
-        <div className="section-head">
-          <h2 id="related">شاید این‌ها را هم دوست داشته باشید</h2>
-        </div>
-        <ul className="shelf shelf-row">
+        <h2 id="related" className="mb-6">
+          شاید این‌ها را هم دوست داشته باشید
+        </h2>
+        <ul className="cards cards-four cards-row">
           {related(p, 4).map((o) => (
             <li key={o.slug}>
-              <ProductCard product={o} />
+              <ProductCard product={o} sizes="(min-width: 1344px) 302px, (min-width: 1000px) 23vw, (min-width: 600px) 48vw, 200px" />
             </li>
           ))}
         </ul>
@@ -99,3 +125,6 @@ export default async function ProductPage({ params }: Props) {
     </SizeChoice>
   );
 }
+
+/** What only the shop can say about each size. Until it does, the place is marked. */
+const bySize = (facts: Product["measures"]) => (facts ? sizeIds.map((s) => `${SIZES[s].label} ${facts[s]}`).join("، ") : <span className="missing text-soft">فروشگاه وارد می‌کند</span>);

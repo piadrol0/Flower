@@ -33,7 +33,7 @@ export function Receipt() {
   ];
 
   return (
-    <div className="shell pt-10 pb-(--gap)">
+    <div className="shell pt-6">
       <div className="checkout">
         <div className="min-w-0">
           <h1>{`خلاصه‌ی سفارش برای ${order.to}`}</h1>
@@ -45,15 +45,15 @@ export function Receipt() {
             {" پیام بدهید."}
           </p>
 
-          <dl className="mt-7 border-t border-line">
+          <dl className="mt-8 border-t border-line">
             {facts.map(([term, text]) => (
-              <div key={term} className="grid gap-x-8 border-b border-line py-3.5 sm:grid-cols-[120px_1fr]">
-                <dt className="font-medium text-wine">{term}</dt>
+              <div key={term} className="grid gap-x-8 border-b border-line py-4 sm:grid-cols-[136px_1fr]">
+                <dt className="label text-wine">{term}</dt>
                 <dd className="min-w-0 break-words">{text}</dd>
               </div>
             ))}
-            <div className="grid gap-x-8 gap-y-2 border-b border-line py-3.5 sm:grid-cols-[120px_1fr]">
-              <dt className="font-medium text-wine">کارت</dt>
+            <div className="grid gap-x-8 gap-y-2 border-b border-line py-4 sm:grid-cols-[136px_1fr]">
+              <dt className="label text-wine">کارت</dt>
               <dd className="flex min-w-0 items-start gap-4">
                 <span className="card-front shrink-0">
                   <CardFront id={order.card} />
@@ -63,7 +63,7 @@ export function Receipt() {
             </div>
           </dl>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/shop" className="btn">
               بازگشت به محصولات
             </Link>
@@ -75,7 +75,7 @@ export function Receipt() {
           </div>
         </div>
 
-        <aside aria-labelledby="bought" className="totals max-md:mt-6">
+        <aside aria-labelledby="bought" className="totals">
           <h2 id="bought">آنچه انتخاب کردید</h2>
           <ul className="mt-2">
             {order.items.map(describe).map((l) => (
@@ -83,9 +83,9 @@ export function Receipt() {
                 <Thumb of={l} />
                 <span className="min-w-0">
                   {l.name}
-                  <span className="small block text-soft">{l.qty > 1 ? `${l.detail}، ${number(l.qty)} عدد` : l.detail}</span>
+                  <span className="note block">{l.qty > 1 ? `${l.detail}، ${number(l.qty)} عدد` : l.detail}</span>
                 </span>
-                <span className="small">{number(l.price * l.qty)}</span>
+                <span>{number(l.price * l.qty)}</span>
               </li>
             ))}
           </ul>

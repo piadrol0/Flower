@@ -16,7 +16,7 @@ export function Field({ id, label, hint, problem, children }: Props) {
       <label htmlFor={id}>{label}</label>
       {children({ id, "aria-invalid": problem ? true : undefined, "aria-describedby": about || undefined })}
       {hint && (
-        <p id={`${id}-hint`} className="hint">
+        <p id={`${id}-hint`} className="note">
           {hint}
         </p>
       )}

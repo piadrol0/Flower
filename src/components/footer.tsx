@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { guidePages, instagram, maker, shopPages } from "@/lib/site";
+import { guidePages, instagram, maker, shop, shopPages } from "@/lib/site";
+import { list } from "@/lib/fa";
 import { Elsewhere } from "./elsewhere";
 import { Icon } from "./ui/icon";
 import { Logo, LotusLines } from "./ui/logo";
@@ -8,6 +9,9 @@ const groups = [
   { title: "فروشگاه", pages: shopPages },
   { title: "راهنما", pages: guidePages },
 ] as const;
+
+const known = [shop.phone, shop.address, shop.hours].filter(Boolean);
+const missing = [!shop.phone && "تلفن", !shop.address && "نشانی", !shop.hours && "ساعت کار"].filter((t) => t !== false);
 
 export function Footer() {
   return (
@@ -41,6 +45,10 @@ export function Footer() {
                 <Icon name="instagram" />
                 <span dir="ltr">@{instagram.handle}</span>
               </a>
+              {known.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              {missing.length > 0 && <p className="missing">{`${list(missing)}: فروشگاه وارد می‌کند`}</p>}
             </div>
           </div>
           <div className="foot-note">

@@ -832,5 +832,257 @@
     "width": 866,
     "height": 912,
     "alt": ""
+  },
+  "home/niche": {
+    "src": "/images/home/niche.jpg",
+    "width": 2000,
+    "height": 1667,
+    "alt": "دسته‌گل سفید و کرم با روبان هلویی، ایستاده در تاقچه‌ی دیوار و نور آفتاب"
+  },
+  "home/window": {
+    "src": "/images/home/window.jpg",
+    "width": 1600,
+    "height": 1455,
+    "alt": "دسته‌گل شقایق نعمانی و رز سفید کنار پنجره"
+  },
+  "home/white": {
+    "src": "/images/home/white.jpg",
+    "width": 1300,
+    "height": 1300,
+    "alt": "هورتانسیای سفید در گلدان شیشه‌ای"
+  },
+  "home/pot": {
+    "src": "/images/home/pot.jpg",
+    "width": 1200,
+    "height": 1091,
+    "alt": "رزهای باغی هلویی در گلدان سفالی سبز"
+  },
+  "home/tying": {
+    "src": "/images/home/tying.jpg",
+    "width": 1000,
+    "height": 1250,
+    "alt": "دست‌های گل‌فروش هنگام بستن دسته‌گل رز و لیلیوم"
+  },
+  "home/worktable": {
+    "src": "/images/home/worktable.jpg",
+    "width": 1500,
+    "height": 1000,
+    "alt": "بستن روبان دور دسته‌گل روی میز کار"
+  },
+  "home/garland": {
+    "src": "/images/home/garland.jpg",
+    "width": 1700,
+    "height": 1360,
+    "alt": "میز بلند مراسم با نواری از گل و برگ"
+  },
+  "home/envelopes": {
+    "src": "/images/home/envelopes.jpg",
+    "width": 1000,
+    "height": 1111,
+    "alt": "پاکت‌های کرم با مهر مومی"
+  },
+  "occasion/love": {
+    "src": "/images/occasion/love.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "لاله‌های صورتی و بنفش روی زمینه‌ی گلبهی"
+  },
+  "occasion/birthday": {
+    "src": "/images/occasion/birthday.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "گل‌های صورتی و سفید از نزدیک"
+  },
+  "occasion/thanks": {
+    "src": "/images/occasion/thanks.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "صدتومانی‌های صورتی در گلدان شیشه‌ای، کنار پرده‌ی سفید"
+  },
+  "occasion/congrats": {
+    "src": "/images/occasion/congrats.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "لیلیوم‌های سفید از نزدیک"
+  },
+  "occasion/family": {
+    "src": "/images/occasion/family.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "لاله‌های رنگارنگ در گلدان شیشه‌ای"
+  },
+  "occasion/care": {
+    "src": "/images/occasion/care.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "گلدان نرگس و لاله‌ی نارنجی کنار پنجره"
+  },
+  "occasion/sympathy": {
+    "src": "/images/occasion/sympathy.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "صدتومانی‌های سفید با پرچم‌های زرد"
+  },
+  "occasion/home": {
+    "src": "/images/occasion/home.jpg",
+    "width": 900,
+    "height": 1125,
+    "alt": "لاله‌های سرخابی در گلدانی کوچک و نور آفتاب"
+  },
+  "single/tulip": {
+    "src": "/images/single/tulip.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "یک شاخه لاله‌ی صورتی"
+  },
+  "single/poppy": {
+    "src": "/images/single/poppy.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "یک شاخه شقایق هلویی"
+  },
+  "single/ranunculus": {
+    "src": "/images/single/ranunculus.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "یک شاخه آلاله‌ی گلبهی در دست"
+  },
+  "single/peony": {
+    "src": "/images/single/peony.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "یک شاخه صدتومانی صورتی"
+  },
+  "single/rose": {
+    "src": "/images/single/rose.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "یک شاخه رز قرمز در دست"
+  },
+  "single/eucalyptus": {
+    "src": "/images/single/eucalyptus.jpg",
+    "width": 560,
+    "height": 1120,
+    "alt": "شاخه‌ی اکالیپتوس روی زمینه‌ی کرم"
+  },
+  "part/cappuccino-rose": {
+    "src": "/images/part/cappuccino-rose.jpg",
+    "width": 240,
+    "height": 240,
+    "alt": "یک رز کاپوچینویی از نزدیک"
+  },
+  "part/glass-vase": {
+    "src": "/images/part/glass-vase.jpg",
+    "width": 240,
+    "height": 240,
+    "alt": "گلدان شیشه‌ای ساده با ساقه‌ها"
+  },
+  "part/eucalyptus": {
+    "src": "/images/part/eucalyptus.jpg",
+    "width": 240,
+    "height": 240,
+    "alt": "شاخه‌ی اکالیپتوس"
+  },
+  "shop/nasim": {
+    "src": "/images/shop/nasim.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "رزهای کاپوچینویی با شاخه‌های نازک اکالیپتوس در گلدان شیشه‌ای"
+  },
+  "shop/nasim-2": {
+    "src": "/images/shop/nasim-2.jpg",
+    "width": 1200,
+    "height": 1500,
+    "alt": "رزهای کاپوچینویی از نزدیک"
+  },
+  "shop/nasim-3": {
+    "src": "/images/shop/nasim-3.jpg",
+    "width": 1200,
+    "height": 1500,
+    "alt": "رزهای کاپوچینویی و برگ‌های اکالیپتوس از روبه‌رو"
+  },
+  "shop/narenjestan": {
+    "src": "/images/shop/narenjestan.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "رزهای باغی هلویی در گلدان سفالی سبز"
+  },
+  "shop/narenjestan-2": {
+    "src": "/images/shop/narenjestan-2.jpg",
+    "width": 1200,
+    "height": 1500,
+    "alt": "رز باغی هلویی از نزدیک"
+  },
+  "shop/narenjestan-3": {
+    "src": "/images/shop/narenjestan-3.jpg",
+    "width": 1200,
+    "height": 1500,
+    "alt": "رزهای باغی هلویی و لبه‌ی گلدان سبز"
+  },
+  "shop/shahrivar": {
+    "src": "/images/shop/shahrivar.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دسته‌ای از کوکب‌های صورتی و مرجانی با آلاله‌های سفید و شرابی"
+  },
+  "shop/mehregan": {
+    "src": "/images/shop/mehregan.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دسته‌گل بزرگ پاییزی با رز کرم، داوودی زرشکی و برگ‌های مسی"
+  },
+  "shop/zemestaneh": {
+    "src": "/images/shop/zemestaneh.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "شقایق نعمانی سفید، آلاله و رز کاراملی"
+  },
+  "shop/baharkhab": {
+    "src": "/images/shop/baharkhab.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "رز باغی گلبهی و آلاله‌ی شیری در گلدان شیشه‌ای دودی"
+  },
+  "shop/pegah": {
+    "src": "/images/shop/pegah.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دسته‌گل سفید و کرم با لیلیوم و روبان هلویی"
+  },
+  "shop/parvaneh": {
+    "src": "/images/shop/parvaneh.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "شقایق‌های سفید و زرد با ساقه‌های خمیده در گلدان کهربایی"
+  },
+  "shop/khatereh": {
+    "src": "/images/shop/khatereh.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دسته‌گلی زرشکی و خاکی با علف پامپاس و روبان"
+  },
+  "shop/kharaman": {
+    "src": "/images/shop/kharaman.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دو شاخه آنتوریوم هلویی و یک شاخه شیپوری سفید در گلدان سرامیکی"
+  },
+  "shop/sepideh": {
+    "src": "/images/shop/sepideh.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "چند شاخه آلاله‌ی سفید در پیمانه‌ی فلزی"
+  },
+  "shop/abrisham": {
+    "src": "/images/shop/abrisham.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "دسته‌ای از میخک سفید و ژیپسوفیلا در تور نرم با روبان ساتن"
+  },
+  "shop/aram": {
+    "src": "/images/shop/aram.jpg",
+    "width": 1400,
+    "height": 1750,
+    "alt": "هورتانسیای سفید در گلدان شیشه‌ای شیاردار با پایه‌ی طلایی"
   }
 }

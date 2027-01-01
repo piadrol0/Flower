@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="shell pb-(--gap)">
+    <div className="shell">
       <Crumbs here="گالری" />
       <div className="page-head">
         <div>
@@ -21,10 +21,10 @@ export default function GalleryPage() {
         <Film />
       </div>
       <GalleryWall />
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-8">
+      <div className="section flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-line pt-8">
         <div>
           <h2>چیزی شبیه این‌ها می‌خواهید؟</h2>
-          <p className="text-soft">گل‌ها را خودتان انتخاب کنید و نتیجه را همان لحظه ببینید.</p>
+          <p className="mt-1 text-soft">گل‌ها را خودتان انتخاب کنید و نتیجه را همان لحظه ببینید.</p>
         </div>
         <Link href="/builder" className="btn">
           ساخت دسته‌گل

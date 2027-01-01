@@ -8,7 +8,7 @@ export const photoKinds = Object.keys(KIND_OF_PHOTO) as PhotoKind[];
 
 export type Shot = { name: PictureName; kind: PhotoKind; href?: string; label?: string };
 
-const bouquet = (slug: Parameters<typeof photos>[0], n: 0 | 1 | 2 = 0): Shot => ({ name: photos(slug)[n], kind: "bouquet", href: `/shop/${slug}`, label: `دسته‌گل «${product(slug)!.name}»` });
+const bouquet = (slug: string): Shot => ({ name: photos(slug)[0], kind: "bouquet", href: `/shop/${slug}`, label: `دسته‌گل «${product(slug)!.name}»` });
 const stem = (id: StemId, name: PictureName): Shot => ({ name, kind: "detail", href: `/builder?stem=${id}`, label: `ساخت دسته‌گل با ${STEMS[id].name}` });
 const event = (name: PictureName): Shot => ({ name, kind: "event", href: "/events", label: "گل‌آرایی مراسم" });
 const detail = (name: PictureName): Shot => ({ name, kind: "detail" });
@@ -30,7 +30,7 @@ export const wall: readonly Shot[] = [
   stem("poppy", "stem/poppy"),
   bouquet("pegah"),
   event("scene/party"),
-  detail("home/cutting"),
+  detail("home/tying"),
   stem("ranunculus", "stem/ranunculus"),
   event("scene/garden"),
   detail("scene/given"),
@@ -38,7 +38,7 @@ export const wall: readonly Shot[] = [
   event("scene/arch"),
   stem("calla", "tall/calla"),
   detail("home/thanks"),
-  bouquet("yadegar"),
+  bouquet("sepideh"),
   event("scene/weekly"),
   detail("scene/peonies"),
   bouquet("abrisham"),

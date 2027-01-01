@@ -4,15 +4,15 @@ import Link from "next/link";
 import { createContext, use, useCallback, useState, type ReactNode } from "react";
 import { photos, product, type Product, type SizeId } from "@/data/products";
 import { cart } from "@/lib/cart";
-import { money } from "@/lib/fa";
-import { toast } from "@/lib/toast";
+import { list, money } from "@/lib/fa";
+import { useCartPanel } from "./cart-panel";
 import { Photo } from "./photo";
 import { SizePicker, WhenPicker } from "./shop/pickers";
 import { Icon } from "./ui/icon";
 import { CloseButton, Sheet } from "./ui/sheet";
 
 const Look = createContext<(slug: string) => void>(() => {});
-/** Opens a product over the page you're on. */
+/** Opens a product beside the page you're on. */
 export const useLook = () => use(Look);
 
 export function QuickLook({ children }: { children: ReactNode }) {
@@ -28,7 +28,7 @@ export function QuickLook({ children }: { children: ReactNode }) {
   return (
     <Look value={look}>
       {children}
-      <Sheet open={open} onClose={close} side="middle" title={p ? p.name : "نگاه سریع"} bare>
+      <Sheet open={open} onClose={close} side="end" title={p ? p.name : "نگاه سریع"} bare>
         {p && <Glance key={p.slug} product={p} onClose={close} />}
       </Sheet>
     </Look>
@@ -37,39 +37,39 @@ export function QuickLook({ children }: { children: ReactNode }) {
 
 function Glance({ product: p, onClose }: { product: Product; onClose: () => void }) {
   const [size, setSize] = useState<SizeId>("m");
+  const basket = useCartPanel();
   return (
-    <div className="grid max-h-[inherit] overflow-y-auto sm:grid-cols-2">
-      <Photo name={photos(p.slug)[0]} alt="" eager sizes="(min-width: 600px) 440px, 92vw" className="aspect-4/5 rounded-none! max-sm:aspect-[1.2]" />
-      <div className="flex min-w-0 flex-col gap-5 p-6 md:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2>{p.name}</h2>
-            <p className="small text-soft">{p.kindOf}</p>
-          </div>
-          <CloseButton onClick={onClose} className="-me-3 -mt-1" />
+    <div className="sheet-body">
+      <div className="sheet-head">
+        <h2>{p.name}</h2>
+        <CloseButton onClick={onClose} />
+      </div>
+      <div className="sheet-scroll">
+        <Photo name={photos(p.slug)[0]} eager sizes="(min-width: 440px) 392px, 90vw" className="aspect-square" />
+        <p className="mt-4">{p.kindOf}</p>
+        <p className="note">{list(p.contents)}</p>
+        <div className="choices">
+          <SizePicker product={p} size={size} onSize={setSize} name="look-size" />
+          <WhenPicker name="look-" hours={false} />
         </div>
-        <SizePicker product={p} size={size} onSize={setSize} name="look-size" />
-        <WhenPicker name="look-" days={3} hours={false} />
-        <div className="mt-auto grid gap-3">
-          <p className="text-item font-semibold text-wine" aria-live="polite">
-            {money(p.prices[size])}
-          </p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              cart.addProduct(p.slug, size);
-              onClose();
-              toast(`«${p.name}» به سبد اضافه شد`, "cart");
-            }}
-          >
-            افزودن به سبد
-          </button>
-          <Link href={`/shop/${p.slug}`} onClick={onClose} className="more justify-self-start">
-            دیدن صفحه‌ی محصول
-            <Icon name="forward" />
-          </Link>
-        </div>
+        <Link href={`/shop/${p.slug}`} onClick={onClose} className="more mt-3">
+          همه‌ی جزئیات
+          <Icon name="forward" />
+        </Link>
+      </div>
+      <div className="sheet-foot">
+        <button
+          type="button"
+          className="btn w-full justify-between!"
+          onClick={() => {
+            cart.addProduct(p.slug, size);
+            onClose();
+            basket.open();
+          }}
+        >
+          افزودن به سبد
+          <span>{money(p.prices[size])}</span>
+        </button>
       </div>
     </div>
   );

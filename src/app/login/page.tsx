@@ -10,7 +10,7 @@ export default function LoginPage() {
       <div>
         <Login />
       </div>
-      <Photo name="home/peonies" alt="" sizes="(min-width: 861px) 50vw, 100vw" eager />
+      <Photo name="home/peonies" alt="" sizes="(min-width: 1440px) 720px, 50vw" eager />
     </div>
   );
 }

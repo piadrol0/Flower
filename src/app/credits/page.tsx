@@ -14,7 +14,7 @@ const siteOf = (href: string) => (href.includes("pexels.com") ? "Pexels" : "Unsp
 
 export default function Credits() {
   return (
-    <div className="shell pb-(--gap)">
+    <div className="shell">
       <Crumbs here="منبع عکس‌ها" />
       <div className="page-head">
         <div>
@@ -25,7 +25,7 @@ export default function Credits() {
 
       <div className="values">
         <Source title="عکس‌ها">
-          همه از <Out href="https://www.pexels.com">Pexels</Out> و <Out href="https://unsplash.com">Unsplash</Out> و با مجوز همان‌ها هستند. برش و رنگشان را هماهنگ کرده‌ایم و زمینه‌ی عکس محصولات را یک‌دست کرده‌ایم.
+          همه از <Out href="https://www.pexels.com">Pexels</Out> و <Out href="https://unsplash.com">Unsplash</Out> و با مجوز همان‌ها هستند. آن‌ها را برای جای خودشان برش داده‌ایم و رنگ و نور چندتایی را هماهنگ کرده‌ایم.
         </Source>
         <Source title="فیلم">
           فیلم کوتاه صفحه‌ی گالری از <Out href="https://mixkit.co/license/">Mixkit</Out> است.
@@ -35,12 +35,12 @@ export default function Credits() {
         </Source>
       </div>
 
-      <section aria-label="همه‌ی عکس‌ها" className="mt-12">
-        <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-8">
+      <section aria-label="همه‌ی عکس‌ها" className="mt-16">
+        <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6 md:grid-cols-8">
           {photos.map(([name, links]) => (
             <li key={name}>
-              <Photo name={name} alt="" sizes="160px" className={`aspect-4/5 rounded-thumb! ${isCut(name) ? "[&>img]:object-contain! [&>img]:p-2" : ""}`} />
-              <p dir="ltr" className="small mt-1 flex flex-wrap gap-x-2 text-soft">
+              <Photo name={name} alt="" sizes="160px" className={`aspect-4/5 ${isCut(name) ? "[&>img]:object-contain! [&>img]:p-2" : ""}`} />
+              <p dir="ltr" className="note mt-1 flex flex-wrap gap-x-2">
                 {links.map((href, i) => (
                   <a
                     key={href}

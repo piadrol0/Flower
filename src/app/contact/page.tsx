@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Fragment } from "react";
 import { Photo } from "@/components/photo";
 import { Crumbs } from "@/components/ui/crumbs";
 import { Fold } from "@/components/ui/fold";
 import { Icon } from "@/components/ui/icon";
-import { instagram } from "@/lib/site";
+import { instagram, shop } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "تماس با ما",
   description: "برای سفارش، پرسیدن موجودی یا هماهنگی مراسم به لوتو پیام بدهید. پاسخ پرسش‌های پرتکرار هم همین‌جاست.",
 };
+
+const facts = [
+  { label: "تلفن", text: shop.phone },
+  { label: "نشانی", text: shop.address },
+  { label: "ساعت کار", text: shop.hours },
+];
 
 const questions = [
   { q: "دسته‌گل چه زمانی به دست گیرنده می‌رسد؟", a: "حدود سه ساعت پس از سفارش، در یکی از چهار بازه‌ی ۱۰ تا ۲۲. روز و ساعت را خودتان انتخاب می‌کنید." },
@@ -20,10 +27,10 @@ const questions = [
 
 export default function Contact() {
   return (
-    <div className="shell pb-(--gap)">
+    <div className="shell">
       <Crumbs here="تماس با ما" />
-      <div className="lead">
-        <div className="lead-words">
+      <div className="lead-in">
+        <div>
           <h1>تماس با ما</h1>
           <p>برای سفارش، پرسیدن موجودی یا هماهنگی مراسم به ما پیام بدهید.</p>
           <ul className="reach">
@@ -60,18 +67,26 @@ export default function Contact() {
               </Link>
             </li>
           </ul>
+          <dl className="facts mt-6">
+            {facts.map((f) => (
+              <Fragment key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.text || <span className="missing text-soft">فروشگاه وارد می‌کند</span>}</dd>
+              </Fragment>
+            ))}
+          </dl>
         </div>
-        <Photo name="home/letter" first sizes="(min-width: 1304px) 640px, (min-width: 861px) 50vw, 100vw" className="aspect-[1.3]!" />
+        <Photo name="home/letter" first sizes="(min-width: 1344px) 628px, (min-width: 600px) 48vw, 100vw" />
       </div>
 
-      <section aria-labelledby="questions" className="ask">
+      <section aria-labelledby="questions" className="section ask">
         <h2 id="questions">پرسش‌های پرتکرار</h2>
-        <div>
+        <div className="folds">
           {questions.map(({ q, a, more }, i) => (
             <Fold key={q} title={q} open={i === 0}>
               <p>{a}</p>
               {more && (
-                <Link href={more.href} className="underlined mt-2 inline-block py-1">
+                <Link href={more.href} className="underlined mt-1 inline-block py-2 text-label">
                   {more.label}
                 </Link>
               )}

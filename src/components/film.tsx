@@ -29,7 +29,7 @@ export function Film() {
             playsInline
             preload="metadata"
             aria-label="رزهای سفید و هلویی از نزدیک، بدون صدا"
-            className="my-6 aspect-video w-full rounded-photo bg-blush"
+            className="mt-2 aspect-video w-full rounded-photo bg-blush"
             onLoadedMetadata={() => {
               // Whoever prefers less movement starts it with the button on the video.
               if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.current?.play().catch(() => {});

@@ -33,8 +33,8 @@ export function sampleOrders(now: Date): Order[] {
   const day = (offset: number) => new Date(now.getTime() + offset * 86_400_000);
   return [
     order(24817, day(0), day(1), [line("nasim", "m"), line("shahrivar", "s")]),
-    order(21360, day(-47), day(-46), [line("delbar", "m")]),
-    order(19042, day(-85), day(-84), [line("taraneh", "s")]),
+    order(21360, day(-47), day(-46), [line("khatereh", "m")]),
+    order(19042, day(-85), day(-84), [line("parvaneh", "s")]),
     order(15276, day(-206), day(-205), [line("aram", "m")]),
   ];
 }

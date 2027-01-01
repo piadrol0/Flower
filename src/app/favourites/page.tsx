@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "علاقه‌مندی‌ها", descr
 
 export default function Favourites() {
   return (
-    <div className="shell pb-(--gap)">
+    <div className="shell">
       <Crumbs here="علاقه‌مندی‌ها" />
       <div className="page-head">
         <div>

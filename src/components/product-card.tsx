@@ -1,65 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { photos, type Product } from "@/data/products";
+import { useEffect, useRef, useState } from "react";
+import { photos, SIZES, sizeIds, type Product, type SizeId } from "@/data/products";
 import { cart } from "@/lib/cart";
 import { money } from "@/lib/fa";
+import type { PictureName } from "@/lib/images";
 import { toast } from "@/lib/toast";
 import { Favourite } from "./favourite";
 import { Photo } from "./photo";
 import { useLook } from "./quick-look";
 import { Icon } from "./ui/icon";
 
-type Props = { product: Product; sizes?: string; eager?: boolean; heading?: "h2" | "h3" };
+type Props = {
+  product: Product;
+  heading?: "h2" | "h3";
+  sizes?: string;
+  eager?: boolean;
+  /** Another photo of the same flowers, where the card has another shape. */
+  photo?: PictureName;
+  /** The size whose price is shown. Without one it's the smallest. */
+  fits?: SizeId;
+  /** Has its story ready, for the places where the card is a wide one. */
+  tale?: boolean;
+};
 
-export function ProductCard({ product: p, sizes = "(min-width: 1081px) 300px, (min-width: 600px) 32vw, 46vw", eager, heading: H = "h3" }: Props) {
+export function ProductCard({ product: p, heading: H = "h3", sizes = "(min-width: 1344px) 411px, (min-width: 1000px) 31vw, 48vw", eager, photo, fits = "s", tale = false }: Props) {
   const look = useLook();
+  const [choosing, setChoosing] = useState(false);
+  const add = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    setChoosing(false);
+    add.current?.focus();
+  };
+
   return (
-    <article className="item">
-      <div className="relative">
-        <Photo name={photos(p.slug)[0]} alt="" sizes={sizes} eager={eager} />
-        <button type="button" onClick={() => look(p.slug)} className="item-look" aria-label={`نگاه سریع به «${p.name}»`}>
+    <article className="card">
+      <Photo name={photo ?? photos(p.slug)[0]} alt="" sizes={sizes} eager={eager} />
+      <div className="card-words">
+        <H>
+          <Link href={`/shop/${p.slug}`} className="card-link">
+            {p.name}
+          </Link>
+        </H>
+        <p className="card-kind">{p.kindOf}</p>
+        {tale && <p className="card-tale">{p.story}</p>}
+        <div className="card-foot">
+          <p>{fits === "s" ? `از ${money(p.prices.s)}` : `${SIZES[fits].label}، ${money(p.prices[fits])}`}</p>
+          <button ref={add} type="button" aria-expanded={choosing} onClick={() => setChoosing(true)} className="card-add" aria-label={`افزودن «${p.name}» به سبد، انتخاب اندازه`}>
+            <span>افزودن</span>
+            <Icon name="plus" />
+          </button>
+        </div>
+      </div>
+      <div className="card-look">
+        <button type="button" onClick={() => look(p.slug)} aria-label={`نگاه سریع به «${p.name}»`}>
           نگاه سریع
         </button>
       </div>
-      <H>
-        <Link href={`/shop/${p.slug}`} className="item-link">
-          {p.name}
-        </Link>
-      </H>
-      <p className="item-kind">{p.kindOf}</p>
-      <div className="item-foot">
-        <p>{money(p.prices.m)}</p>
-        <QuickAdd product={p} />
-      </div>
-      <Favourite slug={p.slug} name={p.name} className="item-heart" />
+      <Favourite slug={p.slug} name={p.name} className="card-heart" />
+      {choosing && <Sizes product={p} onClose={close} onLeave={() => setChoosing(false)} />}
     </article>
   );
 }
 
-/** Puts the middle size in the basket without leaving the page. */
-function QuickAdd({ product: p }: { product: Product }) {
-  const [added, setAdded] = useState(false);
+/** Which size goes in the basket, asked on the card itself. */
+function Sizes({ product: p, onClose, onLeave }: { product: Product; onClose: () => void; onLeave: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!added) return;
-    const t = setTimeout(() => setAdded(false), 1600);
-    return () => clearTimeout(t);
-  }, [added]);
+    box.current?.querySelector<HTMLElement>("li button")?.focus({ preventScroll: true });
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && onLeave();
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [onLeave]);
 
   return (
-    <button
-      type="button"
-      data-added={added ? "" : undefined}
-      onClick={() => {
-        cart.addProduct(p.slug, "m");
-        setAdded(true);
-        toast(`«${p.name}» به سبد اضافه شد`, "cart");
-      }}
-      className="item-add"
-      aria-label={`افزودن «${p.name}»، اندازه‌ی متوسط، به سبد`}
-    >
-      <Icon name={added ? "check" : "plus"} />
-    </button>
+    <div ref={box} role="group" aria-label={`اندازه‌ی «${p.name}»`} className="card-sizes fresh" onKeyDown={(e) => e.key === "Escape" && onClose()} onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && onLeave()}>
+      <div>
+        کدام اندازه؟
+        <button type="button" onClick={onClose} className="icon-btn" aria-label="بستن">
+          <Icon name="close" />
+        </button>
+      </div>
+      <ul>
+        {sizeIds.map((id) => (
+          <li key={id}>
+            <button
+              type="button"
+              onClick={() => {
+                cart.addProduct(p.slug, id);
+                onClose();
+                toast(`«${p.name}»، اندازه‌ی ${SIZES[id].label}، به سبد اضافه شد`, "cart");
+              }}
+            >
+              <span>{SIZES[id].label}</span>
+              <span>{money(p.prices[id])}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

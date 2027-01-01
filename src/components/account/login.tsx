@@ -68,7 +68,7 @@ export function Login() {
           <button type="submit" className="btn">
             دریافت کد
           </button>
-          <p className="small text-soft">برای خرید، ساختن حساب لازم نیست. با حساب، نشانی‌ها و سفارش‌های قبلی‌تان همیشه آماده‌اند.</p>
+          <p className="note">برای خرید، ساختن حساب لازم نیست. با حساب، نشانی‌ها و سفارش‌های قبلی‌تان همیشه آماده‌اند.</p>
         </>
       ) : (
         <>
@@ -114,12 +114,12 @@ export function Login() {
           <button type="submit" className="btn">
             ورود
           </button>
-          <button type="button" className="more min-h-10 justify-self-start" onClick={() => turn("phone")}>
+          <button type="button" className="more justify-self-start" onClick={() => turn("phone")}>
             تغییر شماره
           </button>
         </>
       )}
-      <p className="small border-t border-line pt-4 text-soft">نسخه‌ی نمونه است؛ پیامکی فرستاده نمی‌شود و هر کد پنج‌رقمی پذیرفته می‌شود.</p>
+      <p className="note border-t border-line pt-4">نسخه‌ی نمونه است؛ پیامکی فرستاده نمی‌شود و هر کد پنج‌رقمی پذیرفته می‌شود.</p>
     </form>
   );
 }

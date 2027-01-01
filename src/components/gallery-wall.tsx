@@ -18,7 +18,7 @@ export function GalleryWall() {
         <legend className="sr-only">کدام عکس‌ها</legend>
         <div className="chips">
           {(["all", ...photoKinds] as const).map((k) => (
-            <label key={k} className="chip cursor-pointer">
+            <label key={k} className="chip">
               <input type="radio" name="photos" className="sr-only" checked={kind === k} onChange={() => setKind(k)} />
               {k === "all" ? "همه" : KIND_OF_PHOTO[k]}
             </label>
@@ -31,7 +31,7 @@ export function GalleryWall() {
           return (
             <li key={s.name}>
               <button type="button" onClick={() => setOpen(i)} aria-label={`بزرگ دیدن: ${pic.alt}`}>
-                <Image src={pic.src} alt="" width={pic.width} height={pic.height} sizes="(min-width: 1304px) 306px, (min-width: 1081px) 24vw, (min-width: 600px) 32vw, 46vw" loading={i === 0 ? "eager" : "lazy"} />
+                <Image src={pic.src} alt="" width={pic.width} height={pic.height} sizes="(min-width: 1344px) 411px, (min-width: 1000px) 31vw, 46vw" loading={i === 0 ? "eager" : "lazy"} />
               </button>
             </li>
           );

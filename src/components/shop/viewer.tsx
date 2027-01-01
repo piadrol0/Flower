@@ -43,7 +43,7 @@ function Row({ photos, start, onClose }: { photos: readonly Shown[]; start: numb
       }}
     >
       <div className="flex min-h-16 items-center justify-between gap-4 ps-6 pe-3">
-        <p className="small text-soft">{`${number(at + 1)} از ${number(photos.length)}`}</p>
+        <p className="note">{`${number(at + 1)} از ${number(photos.length)}`}</p>
         <CloseButton onClick={onClose} />
       </div>
       <div ref={row} tabIndex={0} role="group" aria-label="عکس‌ها" onScroll={(e) => setAt(nearest(e.currentTarget))} className="flex min-h-0 grow snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] -outline-offset-4">
@@ -58,7 +58,7 @@ function Row({ photos, start, onClose }: { photos: readonly Shown[]; start: numb
         })}
       </div>
       <div className="flex min-h-20 items-center justify-center gap-4 px-4">
-        <button type="button" className="icon-btn disabled:opacity-30" disabled={at === 0} onClick={() => go(at - 1)} aria-label="عکس قبلی">
+        <button type="button" className="icon-btn" disabled={at === 0} onClick={() => go(at - 1)} aria-label="عکس قبلی">
           <Icon name="previous" />
         </button>
         {now.href ? (
@@ -66,9 +66,9 @@ function Row({ photos, start, onClose }: { photos: readonly Shown[]; start: numb
             {now.label}
           </Link>
         ) : (
-          <span className="small max-w-[60vw] truncate text-soft">{image(now.name).alt}</span>
+          <span className="note max-w-[60vw] truncate">{image(now.name).alt}</span>
         )}
-        <button type="button" className="icon-btn disabled:opacity-30" disabled={at === photos.length - 1} onClick={() => go(at + 1)} aria-label="عکس بعدی">
+        <button type="button" className="icon-btn" disabled={at === photos.length - 1} onClick={() => go(at + 1)} aria-label="عکس بعدی">
           <Icon name="next" />
         </button>
       </div>

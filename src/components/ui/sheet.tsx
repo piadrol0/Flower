@@ -6,8 +6,8 @@ import { Icon } from "./icon";
 type Props = {
   open: boolean;
   onClose: () => void;
-  /** Where it comes from: the two sides, above, below, the middle, or all over the page. */
-  side: "start" | "end" | "top" | "bottom" | "middle" | "full";
+  /** Where it is: at one of the two sides, in the middle, or all over the page. */
+  side: "start" | "end" | "middle" | "full";
   title: string;
   /** Without a line for the title. Whatever is inside names itself and brings its own way out. */
   bare?: boolean;

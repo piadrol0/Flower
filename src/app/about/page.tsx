@@ -27,15 +27,15 @@ export default function About() {
     <>
       <div className="shell">
         <Crumbs here="درباره‌ی ما" />
-        <div className="lead">
-          <div className="lead-words">
+        <div className="lead-in">
+          <div>
             <h1>درباره‌ی لوتو</h1>
             <p>لوتو نامش را از نیلوفر آبی گرفته است، گلی که هر صبح از نو باز می‌شود. ما هم هر روز را با گل تازه شروع می‌کنیم.</p>
             <p>دسته‌گل، گلدان و گل‌آرایی مراسم کار ماست و هر کدام را برای همان سفارش می‌بندیم.</p>
           </div>
-          <Photo name="home/table" first sizes="(min-width: 1304px) 640px, (min-width: 861px) 50vw, 100vw" />
+          <Photo name="scene/inhand" first sizes="(min-width: 1344px) 411px, (min-width: 600px) 38vw, 72vw" className="niche" />
         </div>
-        <section aria-label="به چه چیزهایی اهمیت می‌دهیم" className="values">
+        <section aria-label="به چه چیزهایی اهمیت می‌دهیم" className="section values">
           {values.map((v) => (
             <div key={v.title}>
               <h2 className="text-item">{v.title}</h2>
@@ -45,27 +45,22 @@ export default function About() {
         </section>
       </div>
 
-      <section id="way" aria-labelledby="way-title" className="band mt-(--gap)">
-        <div className="shell py-18 max-md:py-11">
-          <div className="half">
-            <div className="duo">
-              <Photo name="home/florist" sizes="(min-width: 861px) 320px, 50vw" />
-              <Photo name="home/hands" sizes="(min-width: 861px) 260px, 42vw" />
-            </div>
-            <div>
-              <h2 id="way-title" className="mb-5">
-                از دست ما تا در خانه
-              </h2>
-              <Steps items={way} />
-            </div>
+      <section id="way" aria-labelledby="way-title" className="band section">
+        <div className="shell half py-16">
+          <Photo name="home/worktable" sizes="(min-width: 1344px) 608px, (min-width: 800px) 46vw, 92vw" className="aspect-[1.24]" />
+          <div>
+            <h2 id="way-title" className="mb-6">
+              از دست ما تا در خانه
+            </h2>
+            <Steps items={way} />
           </div>
         </div>
       </section>
 
-      <div className="shell py-10">
-        <p className="small max-w-[76ch] text-soft">
+      <div className="shell pt-8">
+        <p className="note max-w-[76ch]">
           این وب‌سایت نسخه‌ی نمونه است. متن‌ها پیشنهادی‌اند، عکس‌ها کار لوتو نیستند و محصولات، قیمت‌ها و زمان‌های تحویل برای نمایش نوشته شده‌اند.{" "}
-          <Link href="/credits" className="underlined">
+          <Link href="/credits" className="underlined inline-block py-1">
             منبع عکس‌ها
           </Link>
         </p>

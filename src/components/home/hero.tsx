@@ -1,46 +1,37 @@
-import { getImageProps } from "next/image";
 import Link from "next/link";
-import { image } from "@/lib/images";
+import { product } from "@/data/products";
+import { money } from "@/lib/fa";
+import { Photo } from "../photo";
 
-/** The flowers fill the left and the words stand on the right, in their light. On a phone the words stand above them. */
+/* The bouquet in the photograph, which can be bought. */
+const shown = product("pegah")!;
+
+/** The first sentence is a couplet. Its second half steps into the photograph, and on a phone stands under the first. */
 export function Hero() {
-  const wide = image("home/lilies");
-  const tall = image("home/lilies-tall");
-  const common = { alt: wide.alt, loading: "eager", fetchPriority: "high" } as const;
-  // The wide photo is cut at its sides, so it's drawn larger than the screen is wide.
-  const { srcSet: onDesktop } = getImageProps({ ...common, ...wide, sizes: "max(100vw, 1590px)" }).props;
-  const { srcSet: onPhone, ...img } = getImageProps({ ...common, ...tall, sizes: "100vw" }).props;
-
   return (
     <section className="hero">
-      <picture className="hero-photo">
-        <source media="(width >= 600px)" srcSet={onDesktop} sizes="max(100vw, 1590px)" />
-        <source srcSet={onPhone} sizes="100vw" />
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- the text comes with the other attributes */}
-        <img {...img} />
-      </picture>
-      <svg viewBox="0 0 520 640" aria-hidden className="hero-arcs">
-        <circle cx="500" cy="330" r="270" />
-        <circle cx="560" cy="300" r="400" />
-      </svg>
-      <div className="shell">
-        <div className="hero-words">
-          <h1>
-            بعضی احساس‌ها را نمی‌شود گفت؛
-            <br />
-            باید هدیه داد.
-          </h1>
-          <p>دسته‌گل آماده انتخاب کنید یا ترکیب دلخواهتان را بسازید. روز و ساعت رسیدنش را هم خودتان مشخص می‌کنید.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/shop" className="btn">
-              دیدن دسته‌گل‌ها
-            </Link>
-            <Link href="/builder" className="more">
-              ساخت دسته‌گل
-            </Link>
-          </div>
+      <Photo name="home/niche" first sizes="(min-width: 1000px) max(57vw, 912px), (min-width: 600px) 100vw, 118vw" className="hero-photo" />
+      <div className="hero-words">
+        <h1>
+          <span>بعضی احساس‌ها را نمی‌شود گفت؛</span> <span>باید هدیه داد.</span>
+        </h1>
+        <p>دسته‌گل آماده انتخاب کنید یا ترکیب دلخواهتان را بسازید. روز و ساعت رسیدنش را هم خودتان مشخص می‌کنید.</p>
+        <div className="hero-acts">
+          <Link href="/shop" className="btn">
+            دیدن دسته‌گل‌ها
+          </Link>
+          <Link href="/builder" className="more">
+            ساخت دسته‌گل
+          </Link>
         </div>
       </div>
+      <p className="hero-of note">
+        {"در عکس: "}
+        <Link href={`/shop/${shown.slug}`} className="underlined relative inline-block py-1 font-medium after:absolute after:-inset-x-2 after:inset-y-0">
+          {shown.name}
+        </Link>
+        {`، از ${money(shown.prices.s)}`}
+      </p>
     </section>
   );
 }

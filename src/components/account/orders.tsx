@@ -25,10 +25,10 @@ export function Orders() {
 
   return (
     <>
-      {!own && <p className="small mb-6 rounded-thumb bg-blush px-4 py-2.5">هنوز سفارشی ثبت نکرده‌اید. این سفارش‌ها نمونه‌اند تا ببینید این صفحه چطور کار می‌کند.</p>}
+      {!own && <p className="warn mb-6">هنوز سفارشی ثبت نکرده‌اید. این سفارش‌ها نمونه‌اند تا ببینید این صفحه چطور کار می‌کند.</p>}
 
       {open.length > 0 && (
-        <section aria-labelledby="open-orders" className="mb-10">
+        <section aria-labelledby="open-orders" className="mb-12">
           <h2 id="open-orders" className="mb-4">
             سفارش‌های در راه
           </h2>
@@ -38,11 +38,11 @@ export function Orders() {
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-2">
                   <div>
                     <h3>{names(o)}</h3>
-                    <p className="small text-soft">{`برای ${o.to}، ${sayWhen(o.day, o.slot, now)}`}</p>
+                    <p className="note">{`برای ${o.to}، ${sayWhen(o.day, o.slot, now)}`}</p>
                   </div>
                   <div className="text-end max-sm:text-start">
                     <p className="font-semibold">{money(o.total)}</p>
-                    <p className="small text-soft">{`کد سفارش ${o.code}`}</p>
+                    <p className="note">{`کد سفارش ${o.code}`}</p>
                   </div>
                 </div>
                 <ol className="track" aria-label="وضعیت سفارش">
@@ -68,8 +68,8 @@ export function Orders() {
                 <li key={o.code} className="past">
                   <Thumb of={first} />
                   <div className="min-w-0">
-                    <h3 className="text-body">{names(o)}</h3>
-                    <p className="small text-soft">{o.items.length > 1 ? fullDate(new Date(o.at)) : `${fullDate(new Date(o.at))}، ${first.detail}`}</p>
+                    <h3 className="text-body leading-relaxed">{names(o)}</h3>
+                    <p className="note">{o.items.length > 1 ? fullDate(new Date(o.at)) : `${fullDate(new Date(o.at))}، ${first.detail}`}</p>
                   </div>
                   <p className="past-price">{money(o.total)}</p>
                   <button

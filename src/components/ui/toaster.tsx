@@ -31,9 +31,7 @@ export function Toaster() {
         {now?.text}
       </p>
       <div className="toast" data-open={now ? "" : undefined} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-        <p aria-hidden className={act ? "" : "py-1.5 pe-3"}>
-          {now?.text}
-        </p>
+        <p aria-hidden>{now?.text}</p>
         {act &&
           (typeof act === "object" && "href" in act ? (
             <Link href={act.href} onClick={press}>

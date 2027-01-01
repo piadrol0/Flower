@@ -9,6 +9,7 @@ import { useDelivery } from "@/lib/use-delivery";
 import { Photo, Thumb } from "./photo";
 import { Icon } from "./ui/icon";
 import { Sheet } from "./ui/sheet";
+import { Stepper } from "./ui/stepper";
 
 const Panel = createContext({ open: () => {} });
 export const useCartPanel = () => use(Panel);
@@ -46,11 +47,11 @@ function Contents({ onLeave }: { onLeave: () => void }) {
     <>
       <div role="status">
         {gone && (
-          <p className="fresh small -mx-2 mt-3 flex items-center justify-between gap-3 rounded-thumb bg-blush py-1 ps-4 pe-1">
+          <p className="fresh label mb-2 flex items-center justify-between gap-3 rounded-photo bg-blush ps-4 pe-1 font-normal!">
             <span className="truncate">{`«${gone.name}» از سبد حذف شد`}</span>
             <button
               type="button"
-              className="min-h-10 shrink-0 px-3 font-medium text-wine"
+              className="min-h-11 shrink-0 px-3 font-medium text-wine"
               onClick={() => {
                 gone.back();
                 setGone(null);
@@ -70,7 +71,7 @@ function Contents({ onLeave }: { onLeave: () => void }) {
             ))}
           </ul>
           {!lines.some((l) => l.gift) && (
-            <section aria-labelledby="gifts" className="py-5">
+            <section aria-labelledby="gifts" className="pt-6">
               <h3 id="gifts" className="legend">
                 همراه گل بفرستید
               </h3>
@@ -93,10 +94,9 @@ function Contents({ onLeave }: { onLeave: () => void }) {
           )}
         </>
       ) : (
-        <div className="py-16 text-center">
-          <h3>سبد شما خالی است</h3>
-          <p className="mt-1 mb-6 text-soft">یکی از دسته‌گل‌ها را انتخاب کنید یا خودتان بسازید.</p>
-          <div className="flex flex-wrap justify-center gap-3">
+        <div>
+          <p>هنوز گلی انتخاب نکرده‌اید. یکی از دسته‌گل‌ها را بردارید یا خودتان بسازید.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/shop" onClick={onLeave} className="btn">
               دیدن دسته‌گل‌ها
             </Link>
@@ -117,9 +117,9 @@ function Sum({ onLeave }: { onLeave: () => void }) {
     <>
       <dl className="sum">
         {when && (
-          <div className="small">
+          <div>
             <dt>تحویل</dt>
-            <dd className="text-soft">{`${when.day.name}، ${when.day.date}`}</dd>
+            <dd>{`${when.day.name}، ${when.day.date}، ساعت ${when.slot.label}`}</dd>
           </div>
         )}
         <div className="whole">
@@ -127,7 +127,7 @@ function Sum({ onLeave }: { onLeave: () => void }) {
           <dd aria-live="polite">{money(total)}</dd>
         </div>
       </dl>
-      <p className="small mb-3.5 text-soft">هزینه‌ی ارسال در مرحله‌ی بعد اضافه می‌شود.</p>
+      <p className="note mb-4">هزینه‌ی ارسال، متن کارت و نشانی گیرنده در مرحله‌ی بعد.</p>
       <Link href="/checkout" onClick={onLeave} className="btn w-full">
         ادامه‌ی سفارش
         <Icon name="forward" />
@@ -140,38 +140,22 @@ function Row({ line, onLeave, onRemove }: { line: CartLine; onLeave: () => void;
   return (
     <li className="line-item">
       <Thumb of={line} />
-      <div className="flex min-w-0 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <h3>
-            <Link href={line.href} onClick={onLeave} className="hover:underline hover:underline-offset-4">
-              {line.name}
-            </Link>
-          </h3>
-          <button type="button" onClick={onRemove} className="small -my-1.5 -me-2 min-h-10 px-2 text-soft hover:text-wine" aria-label={`حذف ${line.name}`}>
-            حذف
-          </button>
+      <div className="min-w-0">
+        <h3>
+          <Link href={line.href} onClick={onLeave} className="hover:underline hover:decoration-dusty hover:decoration-1 hover:underline-offset-8">
+            {line.name}
+          </Link>
+        </h3>
+        <p className="note">{line.detail}</p>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
+          <Stepper value={line.qty} max={MAX_QTY} onStep={(by) => cart.setQty(line.id, line.qty + by)} of={line.name} />
+          <p className="label whitespace-nowrap">{money(line.price * line.qty)}</p>
         </div>
-        <p className="small text-soft">{line.detail}</p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2">
-          <Quantity line={line} />
-          <p className="font-medium whitespace-nowrap">{money(line.price * line.qty)}</p>
-        </div>
+        <button type="button" onClick={onRemove} className="quiet underlined" aria-label={`حذف ${line.name}`}>
+          حذف
+        </button>
       </div>
     </li>
-  );
-}
-
-function Quantity({ line }: { line: CartLine }) {
-  return (
-    <div className="stepper" role="group" aria-label={`تعداد ${line.name}`}>
-      <button type="button" disabled={line.qty < 2} onClick={() => cart.setQty(line.id, line.qty - 1)} aria-label="یکی کمتر">
-        <Icon name="minus" />
-      </button>
-      <output>{number(line.qty)}</output>
-      <button type="button" disabled={line.qty >= MAX_QTY} onClick={() => cart.setQty(line.id, line.qty + 1)} aria-label="یکی بیشتر">
-        <Icon name="plus" />
-      </button>
-    </div>
   );
 }
 

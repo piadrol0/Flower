@@ -26,18 +26,18 @@ export function Planner() {
 
   return (
     <>
-      <section aria-labelledby="kinds" className="shell">
-        <div className="section-head">
-          <h2 id="kinds">برای جمع‌های کوچک و مراسم بزرگ</h2>
-        </div>
+      <section aria-labelledby="kinds" className="section shell">
+        <h2 id="kinds" className="mb-6">
+          برای جمع‌های کوچک و مراسم بزرگ
+        </h2>
         <ul className="kinds">
           {events.map((e) => (
             <li key={e.id} className="flex flex-col">
-              <Photo name={e.picture} sizes="(min-width: 1304px) 236px, (min-width: 600px) 30vw, 60vw" className="aspect-[0.9]" />
-              <h3 className="mt-3">{e.name}</h3>
-              <p className="small text-soft">{e.parts}</p>
-              <p className="small mt-auto pt-1">{`از ${inMillions(e.base)} میلیون تومان`}</p>
-              <button type="button" onClick={() => choose(e.id)} aria-label={`برآورد هزینه، ${e.name}`} className="more min-h-10 self-start">
+              <Photo name={e.picture} sizes="(min-width: 1344px) 237px, (min-width: 1000px) 18vw, 216px" />
+              <h3 className="mt-4">{e.name}</h3>
+              <p className="note">{e.parts}</p>
+              <p className="label mt-auto pt-2">{`از ${inMillions(e.base)} میلیون تومان`}</p>
+              <button type="button" onClick={() => choose(e.id)} aria-label={`برآورد هزینه، ${e.name}`} className="more self-start">
                 برآورد هزینه
               </button>
             </li>
@@ -45,8 +45,8 @@ export function Planner() {
         </ul>
       </section>
 
-      <section ref={form} id="plan" tabIndex={-1} aria-labelledby="plan-title" className="band mt-(--gap) outline-none">
-        <div className="shell py-16 max-md:py-11">
+      <section ref={form} id="plan" tabIndex={-1} aria-labelledby="plan-title" className="band section outline-none">
+        <div className="shell py-16">
           <Form kind={events.find((e) => e.id === kindId)!} onKind={setKind} />
         </div>
       </section>
@@ -88,11 +88,11 @@ function Form({ kind, onKind }: { kind: (typeof events)[number]; onKind: (id: Ev
       <div>
         <h2 id="plan-title">برآورد اولیه‌ی هزینه</h2>
         <p className="mt-2 max-w-[46ch] text-soft">{weekly ? "هزینه‌ی هر هفته، همراه گلدان و تعویض گل‌ها." : "قیمت نهایی به فصل، نوع گل و فضای مراسم بستگی دارد و بعد از گفت‌وگو مشخص می‌شود."}</p>
-        <div className="mt-6 border-t border-edge pt-4" aria-live="polite">
+        <div className="mt-6 border-t border-line pt-6" aria-live="polite">
           <p className="text-section font-semibold text-wine">{`${inMillions(cost.from)} تا ${inMillions(cost.to)} میلیون تومان`}</p>
-          <p className="small text-soft">{weekly ? `${kind.name}، گل تازه برای ${number(tablesFor(guests))} میز` : `${kind.name}، ${number(guests)} مهمان و حدود ${number(tablesFor(guests))} میز`}</p>
+          <p className="note">{weekly ? `${kind.name}، گل تازه برای ${number(tablesFor(guests))} میز` : `${kind.name}، ${number(guests)} مهمان و حدود ${number(tablesFor(guests))} میز`}</p>
         </div>
-        <Photo key={kind.id} name={kind.picture} alt="" sizes="(min-width: 1304px) 580px, 46vw" className="fresh mt-7 aspect-[1.5] max-md:hidden" />
+        <Photo key={kind.id} name={kind.picture} alt="" sizes="(min-width: 1344px) 608px, 46vw" className="fresh mt-8 aspect-[1.5] max-[800px]:hidden" />
       </div>
 
       {done ? (
@@ -110,12 +110,12 @@ function Form({ kind, onKind }: { kind: (typeof events)[number]; onKind: (id: Ev
           </div>
         </div>
       ) : (
-        <form noValidate onSubmit={submit} className="stack gap-6!">
+        <form noValidate onSubmit={submit} className="stack">
           <fieldset>
             <legend className="legend">نوع مراسم</legend>
             <div className="chips">
               {events.map((e) => (
-                <label key={e.id} className="chip cursor-pointer">
+                <label key={e.id} className="chip">
                   <input type="radio" name="kind" checked={e.id === kind.id} onChange={() => onKind(e.id)} className="sr-only" />
                   {e.name}
                 </label>
@@ -146,7 +146,7 @@ function Form({ kind, onKind }: { kind: (typeof events)[number]; onKind: (id: Ev
             <legend className="legend">{weekly ? "شروع از" : "ماه برگزاری"}</legend>
             <div className="chips">
               {MONTHS.map((_, i) => (i + first) % 12).map((i) => (
-                <label key={i} className="chip cursor-pointer">
+                <label key={i} className="chip">
                   <input type="radio" name="month" checked={month === i} onChange={() => setMonth(i)} className="sr-only" />
                   {MONTHS[i]}
                 </label>
@@ -165,7 +165,7 @@ function Form({ kind, onKind }: { kind: (typeof events)[number]; onKind: (id: Ev
             <button type="submit" className="btn">
               آماده کردن خلاصه
             </button>
-            <p className="small mt-3 text-soft">این فرم نمونه است و اطلاعات شما جایی فرستاده نمی‌شود.</p>
+            <p className="note mt-3">این فرم نمونه است و اطلاعات شما جایی فرستاده نمی‌شود.</p>
           </div>
         </form>
       )}

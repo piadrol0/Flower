@@ -7,7 +7,7 @@ export default function AccountFavourites() {
   return (
     <>
       <h2 className="mb-4">علاقه‌مندی‌ها</h2>
-      <Kept shelf="shelf shelf-three" suggestions={0} />
+      <Kept narrow suggestions={0} />
     </>
   );
 }

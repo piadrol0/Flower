@@ -1,9 +1,8 @@
+import type { SEASONS } from "@/lib/fa";
 import type { PictureName } from "@/lib/images";
 import type { Occasion } from "./occasions";
 
-/* In the order the shop shows them: the brightest photographs first.
-   Every bouquet has one full photo and two details cut from the same picture.
-   What's in it and how long it lasts is written from what the photo shows. */
+/* What's in a bouquet and how long it lasts is written from what its photo shows. */
 
 export const SIZES = {
   s: { label: "کوچک", note: "حدود دوسوم عکس" },
@@ -15,6 +14,7 @@ export const sizeIds = Object.keys(SIZES) as SizeId[];
 
 export const KINDS = { hand: "دسته‌گل", vase: "گلدان و سبد" } as const;
 export type Kind = keyof typeof KINDS;
+export const kindIds = Object.keys(KINDS) as Kind[];
 
 export const COLORS = {
   white: { label: "سفید", swatch: "#fbf7ef" },
@@ -44,12 +44,43 @@ export type Product = {
   care: string;
   /** Lilies are poisonous to cats, so the page says so. */
   cats?: true;
+  /** The same flowers in a photo that's wider than tall, for the large card on the home page. */
+  wide?: PictureName;
+  /** A small photo of each thing in it, in the order of `contents`. */
+  parts?: readonly PictureName[];
+  /** For the shop to fill in. Until then the page marks both as missing. */
+  measures?: Record<SizeId, string>;
+  stemCounts?: Record<SizeId, string>;
 };
 
-/** The photo and its two details, all on the same warm backdrop. */
-export const photos = (slug: string) => [`studio/${slug}`, `studio/${slug}-2`, `studio/${slug}-3`] as unknown as readonly [PictureName, PictureName, PictureName];
+/* Bouquets with a photograph in daylight, and how many photos each has. The shop shows these, in this order.
+   The others are complete and only wait for a light photo: put it in public/images/shop, describe it in images.json,
+   add a line here, and the bouquet is back in every list. Until then their pages still open for whoever has the link. */
+const IN_DAYLIGHT: Readonly<Record<string, 1 | 2 | 3>> = {
+  nasim: 3,
+  shahrivar: 1,
+  mehregan: 1,
+  narenjestan: 3,
+  zemestaneh: 1,
+  baharkhab: 1,
+  pegah: 1,
+  parvaneh: 1,
+  khatereh: 1,
+  kharaman: 1,
+  sepideh: 1,
+  abrisham: 1,
+  aram: 1,
+};
+export const inShop = (slug: string) => Object.hasOwn(IN_DAYLIGHT, slug);
 
-export const products: readonly Product[] = [
+/** The whole bouquet first. */
+export const photos = (slug: string): readonly PictureName[] => {
+  const folder = inShop(slug) ? "shop" : "studio";
+  return [slug, `${slug}-2`, `${slug}-3`].slice(0, IN_DAYLIGHT[slug] ?? 3).map((name) => `${folder}/${name}` as PictureName);
+};
+
+/** Every bouquet there is, also the ones that wait for a photo. */
+export const everyProduct: readonly Product[] = [
   {
     slug: "shahrivar",
     name: "شهریور",
@@ -71,6 +102,7 @@ export const products: readonly Product[] = [
     story: "رزهایی به رنگ شیرقهوه با شاخه‌های نازک اکالیپتوس. رنگی آرام که با بیشتر خانه‌ها جور درمی‌آید و چشم را خسته نمی‌کند.",
     for: ["thanks", "home", "birthday", "family", "congrats"],
     contents: ["رز کاپوچینو", "شاخه‌ی اکالیپتوس", "گلدان شیشه‌ای"],
+    parts: ["part/cappuccino-rose", "part/eucalyptus", "part/glass-vase"],
     color: "warm",
     kind: "vase",
     prices: { s: 2_900_000, m: 4_400_000, l: 7_500_000 },
@@ -156,6 +188,7 @@ export const products: readonly Product[] = [
     story: "شقایق نعمانی سفید با دل تیره، آلاله‌ی سفید و رزهایی به رنگ کاراملی. روشن و گرم، حتی در سردترین روزهای سال.",
     for: ["congrats", "love", "thanks", "birthday"],
     contents: ["شقایق نعمانی سفید", "آلاله‌ی سفید", "رز کاراملی", "برگ زیتون"],
+    wide: "home/window",
     color: "white",
     kind: "hand",
     prices: { s: 3_100_000, m: 4_600_000, l: 7_900_000 },
@@ -392,8 +425,19 @@ export const products: readonly Product[] = [
   },
 ];
 
-const bySlug = new Map(products.map((p) => [p.slug, p]));
+const bySlug = new Map(everyProduct.map((p) => [p.slug, p]));
 export const product = (slug: string) => bySlug.get(slug);
+/** What the shop shows. */
+export const products: readonly Product[] = Object.keys(IN_DAYLIGHT).map((slug) => bySlug.get(slug)!);
+
+/** Three for every season, the largest first. What their `season` says has to agree. */
+export const SEASON_PICKS: Record<(typeof SEASONS)[number], readonly [string, string, string]> = {
+  بهار: ["parvaneh", "baharkhab", "narenjestan"],
+  تابستان: ["narenjestan", "shahrivar", "nasim"],
+  پاییز: ["mehregan", "shahrivar", "narenjestan"],
+  زمستان: ["zemestaneh", "baharkhab", "sepideh"],
+};
+
 export const related = (p: Product, count = 3) =>
   products
     .filter((o) => o !== p)

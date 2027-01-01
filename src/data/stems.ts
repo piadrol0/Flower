@@ -136,6 +136,25 @@ export const stemCount = (b: Bouquet) => stemsIn(b).reduce((sum, [, n]) => sum +
 /** Stems, paper, and the work of tying it. */
 export const bouquetPrice = (b: Bouquet) => stemsIn(b).reduce((sum, [id, n]) => sum + STEMS[id].price * n, 0) + WRAPS[b.wrap].price + TYING;
 
+/* Flowers chosen on one page arrive in the builder through its address: `?stems=tulip.3,rose.2`. */
+export const writeStems = (b: Bouquet) =>
+  stemsIn(b)
+    .map(([id, n]) => `${id}.${n}`)
+    .join(",");
+/** Whatever isn't a flower, or doesn't fit in one bouquet, is left out. */
+export function readStems(text: string | null): Bouquet["stems"] {
+  const stems: Bouquet["stems"] = {};
+  let room = MAX_STEMS;
+  for (const part of (text ?? "").split(",")) {
+    const [id, count] = part.split(".");
+    const n = Math.min(Number(count), room);
+    if (!isStem(id) || stems[id] || !Number.isInteger(n) || n < 1) continue;
+    stems[id] = n;
+    room -= n;
+  }
+  return stems;
+}
+
 /** Somewhere to begin. */
 export const STARTS = {
   soft: { label: "ملایم", stems: { dustyrose: 4, whiterose: 3, peony: 2, ranunculus: 3, eucalyptus: 5 }, wrap: "ivory" },

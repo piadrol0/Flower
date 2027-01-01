@@ -37,8 +37,15 @@ export const fullDate = (d: Date) => {
 /** پنجشنبه, written the way the rest of the site writes it. */
 export const weekdayName = (d: Date) => weekday.format(d).replace("پنجشنبه", "پنج‌شنبه");
 
-/** The Jalali month in Tehran, from 0 (فروردین) to 11 (اسفند). */
-export const jalaliMonth = (d: Date) => Number(parts.formatToParts(d).find((p) => p.type === "month")?.value) - 1;
+/** The Jalali date in Tehran. The month runs from 0 (فروردین) to 11 (اسفند). */
+export function jalali(d: Date) {
+  const part = (type: string) => Number(parts.formatToParts(d).find((p) => p.type === type)?.value);
+  return { year: part("year"), month: part("month") - 1, day: part("day") };
+}
+export const jalaliMonth = (d: Date) => jalali(d).month;
+/** بهار is 0, زمستان is 3. */
+export const SEASONS = ["بهار", "تابستان", "پاییز", "زمستان"] as const;
+export const season = (d: Date) => SEASONS[Math.floor(jalaliMonth(d) / 3)];
 
 /** Minutes since midnight in Tehran. */
 export function tehranMinutes(d: Date) {

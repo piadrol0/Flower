@@ -84,7 +84,7 @@ export function Checkout() {
   };
 
   return (
-    <div className="shell pt-8 pb-(--gap)">
+    <div className="shell pt-6 pb-(--gap)">
       <h1 className="mb-6">تکمیل سفارش</h1>
       <div className="checkout">
         <form id="order" noValidate onSubmit={submit} className="min-w-0">
@@ -113,9 +113,9 @@ export function Checkout() {
             </div>
             <fieldset className="min-w-0">
               <legend className="legend">محدوده‌ی ارسال</legend>
-              <div className="opts opts-even">
+              <div className="tiles">
                 {AREAS.map((a) => (
-                  <label key={a.id} className="opt">
+                  <label key={a.id} className="tile">
                     <input type="radio" name="area" value={a.id} checked={a === area} onChange={() => set({ area: a.id })} className="sr-only" />
                     {a.label}
                     <small>{money(a.fee)}</small>
@@ -127,10 +127,10 @@ export function Checkout() {
               {(a) => <input {...a} {...input("address")} autoComplete="street-address" placeholder="خیابان، کوچه، پلاک و واحد" />}
             </Field>
             <label className="tick">
-              <input type="checkbox" checked={surprise} onChange={(e) => setSurprise(e.target.checked)} />
+              <input type="checkbox" className="box" checked={surprise} onChange={(e) => setSurprise(e.target.checked)} />
               <span>
                 گیرنده خبر ندارد
-                <span className="small block text-soft">برای هماهنگی فقط با شما تماس می‌گیریم تا غافلگیری خراب نشود.</span>
+                <span className="note block">برای هماهنگی فقط با شما تماس می‌گیریم تا غافلگیری خراب نشود.</span>
               </span>
             </label>
           </Part>
@@ -159,7 +159,7 @@ export function Checkout() {
         <aside aria-labelledby="summary" className="totals">
           <div className="flex items-baseline justify-between gap-4">
             <h2 id="summary">خلاصه‌ی سفارش</h2>
-            <button type="button" onClick={open} className="small underlined min-h-10 font-medium text-wine">
+            <button type="button" onClick={open} className="quiet underlined">
               ویرایش سبد
             </button>
           </div>
@@ -169,9 +169,9 @@ export function Checkout() {
                 <Thumb of={l} />
                 <span className="min-w-0">
                   {l.name}
-                  <span className="small block text-soft">{l.qty > 1 ? `${l.detail}، ${number(l.qty)} عدد` : l.detail}</span>
+                  <span className="note block">{l.qty > 1 ? `${l.detail}، ${number(l.qty)} عدد` : l.detail}</span>
                 </span>
-                <span className="small">
+                <span>
                   {number(l.price * l.qty)}
                   <span className="sr-only"> تومان</span>
                 </span>
@@ -196,13 +196,13 @@ export function Checkout() {
               <dd aria-live="polite">{money(total + area.fee)}</dd>
             </div>
           </dl>
-          <button type="submit" form="order" className="btn mt-4.5 w-full">
+          <button type="submit" form="order" className="btn mt-4 w-full">
             ثبت سفارش نمونه
           </button>
           <p role="alert" className="problem mt-2 font-medium empty:hidden">
             {wrong ? `${number(wrong)} مورد را کامل کنید.` : ""}
           </p>
-          <p className="small mt-3 text-soft">این فروشگاه نسخه‌ی نمونه است. پرداختی انجام نمی‌شود و اطلاعاتتان از این مرورگر خارج نمی‌شود.</p>
+          <p className="note mt-3">این فروشگاه نسخه‌ی نمونه است. پرداختی انجام نمی‌شود و اطلاعاتتان از این مرورگر خارج نمی‌شود.</p>
         </aside>
       </div>
     </div>
@@ -214,7 +214,7 @@ function Part({ title, text, children }: { title: string; text: string; children
     <section className="part">
       <div>
         <h2>{title}</h2>
-        <p className="small text-soft">{text}</p>
+        <p className="note">{text}</p>
       </div>
       <div className="stack">{children}</div>
     </section>

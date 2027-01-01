@@ -31,14 +31,14 @@ export function CardWriter({ occasion }: { occasion: Occasion }) {
       <div className="field">
         <label htmlFor={id}>پیام شما</label>
         <textarea id={id} value={note} maxLength={NOTE_MAX} rows={3} onChange={(e) => cart.setNote(e.target.value)} placeholder="چند کلمه برای گیرنده بنویسید…" aria-describedby={`${id}-hint`} />
-        <p id={`${id}-hint`} className="hint">
+        <p id={`${id}-hint`} className="note">
           {left < 40 ? `${number(left)} نویسه باقی مانده است.` : "کارت رایگان است. اگر خالی بماند، کارت بدون نوشته همراه گل می‌آید."}
         </p>
       </div>
       <ul className="chips" aria-label="پیام‌های آماده">
         {OCCASIONS[occasion].cards.map((text) => (
           <li key={text}>
-            <button type="button" aria-pressed={note === text} onClick={() => cart.setNote(note === text ? "" : text)} className="chip py-1 text-start">
+            <button type="button" aria-pressed={note === text} onClick={() => cart.setNote(note === text ? "" : text)} className="chip py-2 text-start">
               {text}
             </button>
           </li>
@@ -46,9 +46,9 @@ export function CardWriter({ occasion }: { occasion: Occasion }) {
       </ul>
       <fieldset>
         <legend className="legend">طرح روی کارت</legend>
-        <div className="flex gap-3.5 p-0.5">
+        <div className="flex gap-4">
           {cardIds.map((c) => (
-            <label key={c} className="card-front cursor-pointer">
+            <label key={c} className="card-front">
               <input type="radio" name={`${id}-front`} checked={card === c} onChange={() => cart.setCard(c)} aria-label={CARDS[c].name} className="sr-only" />
               <CardFront id={c} />
             </label>

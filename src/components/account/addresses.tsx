@@ -20,21 +20,21 @@ export function Addresses() {
 
   return (
     <>
-      <h2 className="mb-1">نشانی‌ها</h2>
-      <p className="small mb-5 text-soft">{addresses.some(isSample) ? "نشانی‌های نمونه را ویرایش یا حذف کنید و نشانی خودتان را بنویسید." : "هنگام سفارش، با یک کلیک انتخابشان می‌کنید."}</p>
+      <h2>نشانی‌ها</h2>
+      <p className="note mb-6">{addresses.some(isSample) ? "نشانی‌های نمونه را ویرایش یا حذف کنید و نشانی خودتان را بنویسید." : "هنگام سفارش، با یک کلیک انتخابشان می‌کنید."}</p>
       <ul className="addresses">
         {addresses.map((a) => (
           <li key={a.id} className="flex flex-col">
-            <h3 className="text-body">{a.title}</h3>
-            <p className="small text-soft">{a.phone ? `${a.to}، ${digits(a.phone)}` : a.to}</p>
+            <h3 className="text-body leading-relaxed">{a.title}</h3>
+            <p className="note">{a.phone ? `${a.to}، ${digits(a.phone)}` : a.to}</p>
             <p className="mb-2">{a.text}</p>
-            <div className="small mt-auto flex gap-5 font-medium text-wine">
-              <button type="button" className="underlined min-h-10" onClick={() => setEditing(a)} aria-label={`ویرایش ${a.title}`}>
+            <div className="mt-auto flex gap-4">
+              <button type="button" className="quiet underlined" onClick={() => setEditing(a)} aria-label={`ویرایش ${a.title}`}>
                 ویرایش
               </button>
               <button
                 type="button"
-                className="underlined min-h-10"
+                className="quiet underlined"
                 aria-label={`حذف ${a.title}`}
                 onClick={() => {
                   const back = removeAddress(a.id);
@@ -46,8 +46,8 @@ export function Addresses() {
             </div>
           </li>
         ))}
-        <li className="border-0! p-0!">
-          <button type="button" onClick={() => setEditing("new")} className="flex min-h-28 size-full items-center justify-center gap-2.5 rounded-photo border border-dashed border-edge font-medium text-wine hover:border-wine">
+        <li>
+          <button type="button" onClick={() => setEditing("new")} className="flex min-h-32 size-full items-center justify-center gap-3 rounded-photo border border-dashed border-edge text-label font-medium text-wine hover:bg-blush">
             <Icon name="plus" />
             نشانی تازه
           </button>
@@ -95,7 +95,7 @@ function Editor({ was, onDone }: { was?: Address; onDone: () => void }) {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="stack py-5">
+    <form noValidate onSubmit={submit} className="stack pt-4">
       <Field id="address-title" label="نام نشانی" problem={problems.title}>
         {(a) => <input {...a} {...input("title")} placeholder="خانه، محل کار…" autoComplete="off" />}
       </Field>
@@ -107,9 +107,9 @@ function Editor({ was, onDone }: { was?: Address; onDone: () => void }) {
       </Field>
       <fieldset className="min-w-0">
         <legend className="legend">محدوده‌ی ارسال</legend>
-        <div className="opts opts-even">
+        <div className="tiles">
           {AREAS.map((a) => (
-            <label key={a.id} className="opt">
+            <label key={a.id} className="tile tile-low">
               <input type="radio" name="address-area" checked={draft.area === a.id} onChange={() => set("area", a.id satisfies AreaId)} className="sr-only" />
               {a.label}
             </label>

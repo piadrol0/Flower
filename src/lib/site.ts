@@ -8,7 +8,10 @@ export const site = {
   description: "دسته‌گل، گلدان و گل‌آرایی مراسم با گل تازه. دسته‌گل آماده انتخاب کنید یا ترکیب دلخواهتان را بسازید.",
 } as const;
 
-/** The shop's own page, and the only way to reach it that we know of. Add a phone number or an address here once the shop gives them. */
+/** For the shop to fill in. Whatever is empty is marked as missing in the footer and on the contact page. */
+export const shop: { phone: string; address: string; hours: string } = { phone: "", address: "", hours: "" };
+
+/** The shop's own page, and the only way to reach it that we know of. */
 export const instagram = { handle: "loto_flowerrr", href: "https://www.instagram.com/loto_flowerrr" } as const;
 
 /** The pages of the site, as the footer and the menu on a phone list them. */
